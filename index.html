@@ -127,7 +127,7 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <label for="dev">Kde hraje hudba</label>
     <div class="ctl" style="grid-template-columns:minmax(0,1fr) auto"><select id="dev"><option value="">—</option></select><button id="devr">Obnovit</button></div>
     <a class="spotbtn" href="spotify:" id="openspot">Otevřít Spotify v telefonu</a>
-    <p>Vyber <b>📱 Telefon</b>. Telefon se v seznamu objeví, když je otevřená aplikace Spotify – když chybí, otevři Spotify, pusť a zastav libovolnou skladbu a klepni Obnovit.</p>
+    <p>Vyber <b>📱 Telefon</b>. Telefon se v seznamu objeví, když je otevřená aplikace Spotify – když chybí, otevři Spotify, pusť libovolnou skladbu, <b>nech ji hrát</b> a vrať se sem (případně klepni Obnovit). Start pak hudbu převezme.</p>
     <p>Bluetooth reproduktor: spáruj ho s telefonem v Nastavení → Bluetooth (nebo vyber v Ovládacím centru). Zvuk pak jde z telefonu do repráčku sám a v aplikaci necháváš vybraný Telefon.</p>
     <label class="chk"><input type="checkbox" id="guard" checked> Hlídat, aby hudba seděla s časem hodiny</label>
     <label class="chk"><input type="checkbox" id="fade" checked> Ztlumit při přechodech (jen kde to zařízení umí)</label>
@@ -204,13 +204,15 @@ async function token(){
 }
 async function api(method,path,body,retry){
   const tk=await token();if(!tk)throw new Error('Spotify není připojené');
-  const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+tk,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const ac=new AbortController();const to=setTimeout(()=>ac.abort(),10000);
+  const r=await fetch(API+path,{signal:ac.signal,method,headers:{Authorization:'Bearer '+tk,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  clearTimeout(to);
   if(r.status===401&&!retry){const t=store.get('tok');if(t){t.exp=0;store.set('tok',t)}return api(method,path,body,1)}
   if(r.status===429&&!retry){await sleep(((+r.headers.get('Retry-After'))||2)*1000);return api(method,path,body,1)}
   if(r.status===204||r.status===202)return null;
   const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
   if(!r.ok){const m=j&&j.error&&(j.error.reason||j.error.message)||('HTTP '+r.status);
-    if(/NO_ACTIVE_DEVICE|Device not found/i.test(m))throw new Error('Spotify v telefonu není aktivní – otevři ho a klepni Obnovit');
+    if(/NO_ACTIVE_DEVICE|Device not found/i.test(m))throw new Error('Telefon není aktivní – ve Spotify pusť skladbu, nech ji hrát a vrať se');
     if(/PREMIUM/i.test(m))throw new Error('Ovládání vyžaduje Spotify Premium');
     throw new Error(m)}
   return j;
@@ -293,7 +295,7 @@ async function prepare(){
   if(!$('pl').value)throw new Error('Vyber v Nastavení playlist lekce');
   if(!tracks.length)await loadTracks($('pl').value);
   if(!$('dev').value||!curDev())await loadDevices();
-  if(!$('dev').value)throw new Error('Spotify v telefonu není aktivní – otevři ho a klepni Obnovit');
+  if(!$('dev').value)throw new Error('Telefon není aktivní – ve Spotify pusť skladbu, nech ji hrát a vrať se');
   await api('PUT','/me/player/shuffle?state=false&device_id='+encodeURIComponent($('dev').value)).catch(()=>{});
   await api('PUT','/me/player/repeat?state=off&device_id='+encodeURIComponent($('dev').value)).catch(()=>{});
 }
@@ -402,7 +404,14 @@ $('lesson').onchange=()=>{
 };
 $('pl').onchange=()=>{store.set('pl.'+L.id,$('pl').value);tracks=[];buildPlan();if($('pl').value)safe(()=>loadTracks($('pl').value));else checkPlan()};
 $('dev').onchange=()=>{store.set('dev',$('dev').value);devInfo()};
-$('devr').onclick=()=>safe(loadDevices);
+$('devr').onclick=async()=>{
+  $('devr').disabled=true;$('devinfo').textContent='Hledám zařízení…';
+  try{const d=await loadDevices();
+    if(!devices.length)$('devinfo').textContent='Spotify zatím žádné zařízení nehlásí. Ve Spotify pusť libovolnou skladbu, NECH JI HRÁT a vrať se sem.';
+    else if(d)$('devinfo').textContent='Nalezeno: '+devices.length+' · vybráno '+d.name+'. '+$('devinfo').textContent.replace(/^Nalezeno.*?\. /,'');}
+  catch(err){$('devinfo').textContent='Chyba: '+err.message}
+  finally{$('devr').disabled=false}
+};
 $('setbox').addEventListener('toggle',()=>{if($('setbox').open&&store.get('tok'))safe(loadDevices)});
 $('test').onclick=()=>safe(async()=>{await prepare();await api('PUT','/me/player/play'+devQ(),{context_uri:'spotify:playlist:'+$('pl').value,offset:{position:0},position_ms:0})});
 $('login').onclick=()=>{if(store.get('tok'))$('setbox').open=true;else login()};
