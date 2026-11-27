@@ -125,7 +125,8 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <div class="warn" id="plwarn"></div>
     <label for="dev">Kde hraje hudba</label>
     <div class="ctl" style="grid-template-columns:minmax(0,1fr) auto"><select id="dev"><option value="">—</option></select><button id="devr">Obnovit</button></div>
-    <p>Telefon se v seznamu objeví, když je otevřená aplikace Spotify. Když chybí, otevři Spotify, pusť a zastav libovolnou skladbu a klepni Obnovit.</p>
+    <p>Vyber <b>📱 Telefon</b>. Telefon se v seznamu objeví, když je otevřená aplikace Spotify – když chybí, otevři Spotify, pusť a zastav libovolnou skladbu a klepni Obnovit.</p>
+    <p>Bluetooth reproduktor: spáruj ho s telefonem v Nastavení → Bluetooth (nebo vyber v Ovládacím centru). Zvuk pak jde z telefonu do repráčku sám a v aplikaci necháváš vybraný Telefon.</p>
     <label class="chk"><input type="checkbox" id="guard" checked> Hlídat, aby hudba seděla s časem hodiny</label>
     <label class="chk"><input type="checkbox" id="fade" checked> Ztlumit při přechodech (jen kde to zařízení umí)</label>
     <div class="ctl" style="grid-template-columns:1fr 1fr"><button id="test">Test: pustit 1. skladbu</button><button id="logout">Odpojit Spotify</button></div>
@@ -248,8 +249,11 @@ function checkPlan(){
 async function loadDevices(){
   const j=await api('GET','/me/player/devices');devices=(j&&j.devices)||[];
   const saved=store.get('dev');
-  let pick=devices.find(d=>d.id===saved)||devices.find(d=>d.is_active)||devices.find(d=>/smartphone/i.test(d.type))||devices[0];
-  $('dev').innerHTML=devices.length?devices.map(d=>`<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.type)})</option>`).join(''):'<option value="">Žádné zařízení – otevři Spotify</option>';
+  const phone=d=>/smartphone/i.test(d.type);
+  devices.sort((a,b)=>phone(b)-phone(a));
+  let pick=devices.find(d=>d.id===saved)||devices.find(phone)||devices.find(d=>d.is_active)||devices[0];
+  const label=d=>phone(d)?`📱 Telefon – ${d.name}`:`${d.name} (${d.type==='Computer'?'počítač':d.type==='Speaker'?'reproduktor':d.type})`;
+  $('dev').innerHTML=devices.length?devices.map(d=>`<option value="${esc(d.id)}">${esc(label(d))}</option>`).join(''):'<option value="">Telefon nevidím – otevři Spotify a klepni Obnovit</option>';
   if(pick){$('dev').value=pick.id;store.set('dev',pick.id)}
   devInfo();return pick;
 }
@@ -397,6 +401,7 @@ $('lesson').onchange=()=>{
 $('pl').onchange=()=>{store.set('pl.'+L.id,$('pl').value);tracks=[];buildPlan();if($('pl').value)safe(()=>loadTracks($('pl').value));else checkPlan()};
 $('dev').onchange=()=>{store.set('dev',$('dev').value);devInfo()};
 $('devr').onclick=()=>safe(loadDevices);
+$('setbox').addEventListener('toggle',()=>{if($('setbox').open&&store.get('tok'))safe(loadDevices)});
 $('test').onclick=()=>safe(async()=>{await prepare();await api('PUT','/me/player/play'+devQ(),{context_uri:'spotify:playlist:'+$('pl').value,offset:{position:0},position_ms:0})});
 $('login').onclick=()=>{if(store.get('tok'))$('setbox').open=true;else login()};
 $('logout').onclick=()=>{store.del('tok');tracks=[];setMusic('','Spotify nepřipojeno');$('login').textContent='Připojit';buildPlan()};
