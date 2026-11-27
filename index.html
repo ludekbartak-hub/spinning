@@ -227,14 +227,17 @@ async function api(method,path,body,retry){
   if(!r.ok){const m=j&&j.error&&(j.error.reason||j.error.message)||('HTTP '+r.status);
     if(/NO_ACTIVE_DEVICE|Device not found/i.test(m))throw new Error('Telefon není aktivní – ve Spotify pusť skladbu, nech ji hrát a vrať se');
     if(/PREMIUM/i.test(m))throw new Error('Ovládání vyžaduje Spotify Premium');
+    if(r.status===429||/QUOTA/i.test(m))throw new Error('Spotify dočasně omezil počet dotazů (kvóta) – zkus to za chvíli znovu');
+    if(r.status===403)throw new Error('Spotify odmítl přístup (403): '+m);
     throw new Error(m)}
   return j;
 }
 
 /* ---------- Spotify: playlisty, zařízení, přehrávání ---------- */
-let tracks=[],devices=[],now=null,busy=false,lastDiag='',lead=store.get('lead')||0.8;
+let lastPoll=0,tracks=[],devices=[],now=null,busy=false,lastDiag='',lead=store.get('lead')||0.8;
 function setMusic(state,text,sub){
   $('mdot').className='dot '+(state||'');
+  $('login').textContent=state==='bad'?'Připojit znovu':(store.get('tok')?'Nastavení':'Připojit');
   $('mtxt').innerHTML=esc(text)+(sub?'<small>'+esc(sub)+'</small>':'');
 }
 async function loadPlaylists(){
@@ -266,11 +269,11 @@ function checkPlan(){
   else if(L.music==='continuous'){const sum=tracks.reduce((a,t)=>a+t.dur,0);if(sum<L.total)w=`Playlist trvá ${fmt(sum)}, hodina ${fmt(L.total)} – na konci dojde hudba.`}
   $('plwarn').textContent=w;
 }
-async function loadDevices(){
+async function loadDevices(withMe){
   const j=await api('GET','/me/player/devices');devices=(j&&j.devices)||[];
   let pl=null;try{pl=await api('GET','/me/player')}catch(e){}
   if(pl&&pl.device&&pl.device.id&&!devices.find(d=>d.id===pl.device.id))devices.push(pl.device);
-  let me=null;try{me=await api('GET','/me')}catch(e){}
+  let me=null;if(withMe)try{me=await api('GET','/me')}catch(e){}
   lastDiag=(me?`Účet: ${me.display_name||me.id}${me.product?' ('+me.product+')':''} · `:'')+`Spotify hlásí ${devices.length} zař.`+(pl&&pl.device?` · právě hraje: ${pl.device.name} (${pl.device.type}${pl.device.is_restricted?', omezené':''})${pl.is_playing?'':' – pozastaveno'}`:' · nic nehraje');
   const saved=store.get('dev');
   const phone=d=>/smartphone/i.test(d.type);
@@ -324,7 +327,9 @@ async function prepare(){
   await api('PUT','/me/player/repeat?state=off&device_id='+encodeURIComponent($('dev').value)).catch(()=>{});
 }
 async function poll(){
-  if(!store.get('tok')||busy)return;
+  if(!store.get('tok')||busy||document.hidden)return;
+  if(!st.run&&Date.now()-lastPoll<30000)return;
+  lastPoll=Date.now();
   try{
     const j=await api('GET','/me/player');
     if(!j||!j.item){now=null;setMusic('', 'Spotify připojeno','Nic nehraje');return}
@@ -436,14 +441,14 @@ $('pl').onchange=()=>{store.set('pl.'+L.id,$('pl').value);tracks=[];buildPlan();
 $('dev').onchange=()=>{store.set('dev',$('dev').value);devInfo()};
 $('devr').onclick=async()=>{
   $('devr').disabled=true;$('devinfo').textContent='Hledám zařízení…';
-  try{const d=await loadDevices();
+  try{const d=await loadDevices(true);
     $('devinfo').textContent=lastDiag+(devices.length?'':' → Ve Spotify pusť skladbu, nech ji hrát a vrať se sem.');}
   catch(err){$('devinfo').textContent='Chyba: '+err.message}
   finally{$('devr').disabled=false}
 };
-$('setbox').addEventListener('toggle',()=>{if($('setbox').open&&store.get('tok'))safe(loadDevices)});
+$('setbox').addEventListener('toggle',()=>{if($('setbox').open&&store.get('tok')&&!curDev())safe(loadDevices)});
 $('test').onclick=()=>safe(async()=>{await prepare();await api('PUT','/me/player/play'+devQ(),{context_uri:'spotify:playlist:'+$('pl').value,offset:{position:0},position_ms:0})});
-$('login').onclick=()=>{if(store.get('tok'))$('setbox').open=true;else login()};
+$('login').onclick=()=>{if(store.get('tok')&&!$('mdot').classList.contains('bad'))$('setbox').open=true;else login()};
 $('logout').onclick=()=>{store.del('tok');tracks=[];setMusic('','Spotify nepřipojeno');$('login').textContent='Připojit';buildPlan()};
 function syncModeUI(){$('mcustom').hidden=!Array.isArray(L.musicDefault);$('mmode').value=L.music;$('malign').value=L.align;$('malign').disabled=L.music==='continuous'}
 $('mmode').onchange=()=>{store.set('mode.'+L.id,$('mmode').value);applyMode(L);syncModeUI();lastCue=cueAt(elapsed());checkPlan();buildPlan();if(st.run&&tracks.length)safe(()=>playAt(elapsed(),false))};
