@@ -126,13 +126,13 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <div class="warn" id="plwarn"></div>
     <label for="dev">Kde hraje hudba</label>
     <div class="ctl" style="grid-template-columns:minmax(0,1fr) auto"><select id="dev"><option value="">—</option></select><button id="devr">Obnovit</button></div>
+    <p id="devinfo" style="color:var(--m);font-weight:600"></p>
     <a class="spotbtn" href="spotify:" id="openspot">Otevřít Spotify v telefonu</a>
     <p>Vyber <b>📱 Telefon</b>. Telefon se v seznamu objeví, když je otevřená aplikace Spotify – když chybí, otevři Spotify, pusť libovolnou skladbu, <b>nech ji hrát</b> a vrať se sem (případně klepni Obnovit). Start pak hudbu převezme.</p>
     <p>Bluetooth reproduktor: spáruj ho s telefonem v Nastavení → Bluetooth (nebo vyber v Ovládacím centru). Zvuk pak jde z telefonu do repráčku sám a v aplikaci necháváš vybraný Telefon.</p>
     <label class="chk"><input type="checkbox" id="guard" checked> Hlídat, aby hudba seděla s časem hodiny</label>
     <label class="chk"><input type="checkbox" id="fade" checked> Ztlumit při přechodech (jen kde to zařízení umí)</label>
     <div class="ctl" style="grid-template-columns:1fr 1fr"><button id="test">Test: pustit 1. skladbu</button><button id="logout">Odpojit Spotify</button></div>
-    <p id="devinfo"></p>
   </details>
 
   <h2>Plán hodiny</h2>
@@ -219,7 +219,7 @@ async function api(method,path,body,retry){
 }
 
 /* ---------- Spotify: playlisty, zařízení, přehrávání ---------- */
-let tracks=[],devices=[],now=null,busy=false;
+let tracks=[],devices=[],now=null,busy=false,lastDiag='';
 function setMusic(state,text,sub){
   $('mdot').className='dot '+(state||'');
   $('mtxt').innerHTML=esc(text)+(sub?'<small>'+esc(sub)+'</small>':'');
@@ -252,6 +252,9 @@ function checkPlan(){
 }
 async function loadDevices(){
   const j=await api('GET','/me/player/devices');devices=(j&&j.devices)||[];
+  let pl=null;try{pl=await api('GET','/me/player')}catch(e){}
+  if(pl&&pl.device&&pl.device.id&&!devices.find(d=>d.id===pl.device.id))devices.push(pl.device);
+  lastDiag=`Spotify hlásí ${devices.length} zař.`+(pl&&pl.device?` · právě hraje: ${pl.device.name} (${pl.device.type}${pl.device.is_restricted?', omezené':''})${pl.is_playing?'':' – pozastaveno'}`:' · nic nehraje');
   const saved=store.get('dev');
   const phone=d=>/smartphone/i.test(d.type);
   devices.sort((a,b)=>phone(b)-phone(a));
@@ -262,7 +265,7 @@ async function loadDevices(){
   devInfo();return pick;
 }
 const curDev=()=>devices.find(d=>d.id===$('dev').value);
-function devInfo(){const d=curDev();$('devinfo').textContent=d?(d.supports_volume?'Toto zařízení umí ztlumování.':'Toto zařízení neumí ovládat hlasitost (iPhone) – přechody budou bez ztlumení.'):''}
+function devInfo(){const d=curDev();$('devinfo').textContent=(lastDiag?lastDiag+'. ':'')+(d?(d.supports_volume?'Toto zařízení umí ztlumování.':'Bez ztlumování (iPhone).'):'')}
 const devQ=()=>$('dev').value?'?device_id='+encodeURIComponent($('dev').value):'';
 
 /* kde má být hudba v čase hodiny e */
@@ -407,8 +410,7 @@ $('dev').onchange=()=>{store.set('dev',$('dev').value);devInfo()};
 $('devr').onclick=async()=>{
   $('devr').disabled=true;$('devinfo').textContent='Hledám zařízení…';
   try{const d=await loadDevices();
-    if(!devices.length)$('devinfo').textContent='Spotify zatím žádné zařízení nehlásí. Ve Spotify pusť libovolnou skladbu, NECH JI HRÁT a vrať se sem.';
-    else if(d)$('devinfo').textContent='Nalezeno: '+devices.length+' · vybráno '+d.name+'. '+$('devinfo').textContent.replace(/^Nalezeno.*?\. /,'');}
+    $('devinfo').textContent=lastDiag+(devices.length?'':' → Ve Spotify pusť skladbu, nech ji hrát a vrať se sem.');}
   catch(err){$('devinfo').textContent='Chyba: '+err.message}
   finally{$('devr').disabled=false}
 };
