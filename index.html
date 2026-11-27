@@ -254,7 +254,8 @@ async function loadDevices(){
   const j=await api('GET','/me/player/devices');devices=(j&&j.devices)||[];
   let pl=null;try{pl=await api('GET','/me/player')}catch(e){}
   if(pl&&pl.device&&pl.device.id&&!devices.find(d=>d.id===pl.device.id))devices.push(pl.device);
-  lastDiag=`Spotify hlásí ${devices.length} zař.`+(pl&&pl.device?` · právě hraje: ${pl.device.name} (${pl.device.type}${pl.device.is_restricted?', omezené':''})${pl.is_playing?'':' – pozastaveno'}`:' · nic nehraje');
+  let me=null;try{me=await api('GET','/me')}catch(e){}
+  lastDiag=(me?`Účet: ${me.display_name||me.id}${me.product?' ('+me.product+')':''} · `:'')+`Spotify hlásí ${devices.length} zař.`+(pl&&pl.device?` · právě hraje: ${pl.device.name} (${pl.device.type}${pl.device.is_restricted?', omezené':''})${pl.is_playing?'':' – pozastaveno'}`:' · nic nehraje');
   const saved=store.get('dev');
   const phone=d=>/smartphone/i.test(d.type);
   devices.sort((a,b)=>phone(b)-phone(a));
