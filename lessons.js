@@ -1,11 +1,15 @@
 // Lekce: úseky [od, do, název, pokyn, RPM, RPE, intenzita(e|m|h|s|c), extra]
-// music: 'continuous' = playlist hraje za sebou od začátku hodiny
-//        pole stopy [od, do, číslo skladby v playlistu] = skladba skončí přesně v čase "do"
-//        (je-li delší než úsek, pustí se od takového místa, aby dohrála na hranici)
+// music: 'segments'   = každý úsek začíná novou skladbou (1. skladba playlistu = 1. úsek, …)
+//        'continuous' = playlist hraje za sebou od začátku hodiny
+//        pole [od, do, číslo skladby] = vlastní plán
+// align: 'start' = skladba hraje od začátku a na konci úseku se utne
+//        'end'   = skladba se pustí tak, aby dohrála přesně s koncem úseku
+// Režim i zarovnání jde v aplikaci přepnout (Nastavení hudby); tady jsou jen výchozí hodnoty.
+// Každý týden stačí vytvořit nový playlist se skladbami v pořadí úseků a vybrat ho v aplikaci.
 window.LESSONS = [
 {
-  id: 'beat', name: 'Ride The Beat · 60 min', playlistName: '',
-  music: 'continuous',
+  id: 'beat', name: 'Ride The Beat · 60 min (30 úseků)', playlistName: '',
+  music: 'segments', align: 'start',
   segs: [
     ['00:00','02:30','Zahřátí','Lehká rovina, uvolni ramena','75–85','2–3','e'],
     ['02:30','05:00','Rozjeď tempo','Postupně přidávej odpor','80–95','3–4','e'],
@@ -41,7 +45,7 @@ window.LESSONS = [
 },
 {
   id: 'strings', name: 'Ride With Strings · 22. 11.', playlistName: 'Cycling20261122',
-  music: 'segments',  // skladba N = úsek N
+  music: 'segments', align: 'end',
   segs: [
     ['00:00','02:28','Zahřátí','Zlehka, postupně nastav rytmus','70','—','e'],
     ['02:28','05:58','Zahřátí','Zlehka, postupně nastav rytmus','90–102','—','e'],
