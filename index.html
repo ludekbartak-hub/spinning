@@ -60,6 +60,7 @@ button:disabled{opacity:.5}
 .go{grid-column:1/-1;min-height:68px;font-size:22px;background:var(--e);color:#08110f;border:0}
 .go.pause{background:var(--m)}
 .spot{background:var(--ok);color:#06130a;border:0}
+.spotbtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--ok);color:#06130a;font-weight:600;text-decoration:none}
 .set{background:var(--panel);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
 .set summary{cursor:pointer;font-weight:600;min-height:32px}
 .set p{margin:4px 0;color:var(--mute);font-size:14px}
@@ -125,6 +126,7 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <div class="warn" id="plwarn"></div>
     <label for="dev">Kde hraje hudba</label>
     <div class="ctl" style="grid-template-columns:minmax(0,1fr) auto"><select id="dev"><option value="">—</option></select><button id="devr">Obnovit</button></div>
+    <a class="spotbtn" href="spotify:" id="openspot">Otevřít Spotify v telefonu</a>
     <p>Vyber <b>📱 Telefon</b>. Telefon se v seznamu objeví, když je otevřená aplikace Spotify – když chybí, otevři Spotify, pusť a zastav libovolnou skladbu a klepni Obnovit.</p>
     <p>Bluetooth reproduktor: spáruj ho s telefonem v Nastavení → Bluetooth (nebo vyber v Ovládacím centru). Zvuk pak jde z telefonu do repráčku sám a v aplikaci necháváš vybraný Telefon.</p>
     <label class="chk"><input type="checkbox" id="guard" checked> Hlídat, aby hudba seděla s časem hodiny</label>
@@ -371,7 +373,7 @@ function render(force){
 }
 async function getWake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(x){wake=null}}
 function releaseWake(){try{wake&&wake.release()}catch(x){}wake=null}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){render(true);if(st.run){getWake();poll()}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){render(true);if(st.run){getWake();poll()}if(store.get('tok')&&!curDev())setTimeout(()=>safe(loadDevices),800)}});
 
 /* ---------- ovládání ---------- */
 $('go').onclick=()=>{
