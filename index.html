@@ -228,7 +228,7 @@ async function api(method,path,body,retry){
     if(/NO_ACTIVE_DEVICE|Device not found/i.test(m))throw new Error('Telefon není aktivní – ve Spotify pusť skladbu, nech ji hrát a vrať se');
     if(/PREMIUM/i.test(m))throw new Error('Ovládání vyžaduje Spotify Premium');
     if(r.status===429||/QUOTA/i.test(m))throw new Error('Spotify dočasně omezil počet dotazů (kvóta) – zkus to za chvíli znovu');
-    if(r.status===403)throw new Error('Spotify odmítl přístup (403): '+m);
+    if(r.status===403)throw new Error(`Spotify odmítl přístup (403) u ${path.split('?')[0]}: ${m}`+(/regist/i.test(txt)?' – účet není přidaný v User Management Spotify aplikace':''));
     throw new Error(m)}
   return j;
 }
@@ -463,7 +463,8 @@ for(const id of ['guard','fade']){const v=store.get('opt.'+id);if(v!=null)$(id).
   await handleRedirect();
   if(store.get('tok')){
     $('login').textContent='Nastavení';setMusic('','Spotify připojeno','Načítám playlisty…');
-    try{await loadPlaylists();await loadDevices().catch(()=>{});setMusic('ok','Spotify připojeno',$('pl').selectedOptions[0]?.textContent||'')}catch(err){setMusic('bad',err.message)}
+    try{await loadPlaylists();await loadDevices().catch(()=>{});setMusic('ok','Spotify připojeno',$('pl').selectedOptions[0]?.textContent||'')}
+    catch(err){let who='';try{const me=await api('GET','/me');who=`Účet: ${me.display_name||me.id}${me.product?' ('+me.product+')':''}`}catch(e2){who='Účet nejde zjistit: '+e2.message}setMusic('bad',err.message,who)}
   }
   if(st.run)getWake();
   setInterval(()=>render(false),250);
