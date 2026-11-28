@@ -264,6 +264,7 @@ async function loadTracks(id){
   for(let i=0;url&&i<6;i++){const j=await api('GET',url);all=all.concat(j.items||[]);url=j.next?j.next.replace(API,''):null}
   tracks=all.map(x=>x.item||x.track).filter(t=>t&&t.uri).map(t=>({uri:t.uri,name:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),dur:t.duration_ms/1000}));
   checkPlan();buildPlan();
+  okStatus();
 }
 function checkPlan(){
   const need=Math.max(...L.cues.map(c=>c.t))+1;
@@ -288,8 +289,9 @@ async function loadDevices(withMe){
   const label=d=>phone(d)?`📱 Telefon – ${d.name}`:`${d.name} (${d.type==='Computer'?'počítač':d.type==='Speaker'?'reproduktor':d.type})`;
   $('dev').innerHTML=devices.length?devices.map(d=>`<option value="${esc(d.id)}">${esc(label(d))}</option>`).join(''):'<option value="">Telefon nevidím – otevři Spotify a klepni Obnovit</option>';
   if(pick){$('dev').value=pick.id;store.set('dev',pick.id)}
-  devInfo();return pick;
+  devInfo();if(pick)okStatus();return pick;
 }
+const okStatus=()=>{if($('mdot').classList.contains('bad'))setMusic('ok','Spotify připojeno',($('pl').selectedOptions[0]?.textContent||'')+(curDev()?' · '+curDev().name:''))};
 const curDev=()=>devices.find(d=>d.id===$('dev').value);
 function devInfo(){const d=curDev();$('devinfo').textContent=(lastDiag?lastDiag+'. ':'')+(d?(d.supports_volume?'Toto zařízení umí ztlumování.':'Bez ztlumování (iPhone).'):'')}
 const devQ=()=>$('dev').value?'?device_id='+encodeURIComponent($('dev').value):'';
