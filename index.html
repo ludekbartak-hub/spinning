@@ -125,7 +125,7 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <select id="pl"><option value="">— připoj Spotify —</option></select>
     <div class="warn" id="plwarn"></div>
     <label for="mmode">Hudba v lekci</label>
-    <select id="mmode"><option value="segments">Každý úsek = nová skladba (1. skladba = 1. úsek…)</option><option value="continuous">Playlist hraje za sebou</option><option value="custom" id="mcustom">Podle plánu lekce</option></select>
+    <select id="mmode"><option value="segments">Každý úsek = nová skladba (1. skladba = 1. úsek…)</option><option value="continuous">Playlist hraje za sebou</option></select>
     <label for="malign">Skladba v úseku</label>
     <select id="malign"><option value="start">Začne od začátku, na konci úseku se utne</option><option value="end">Pustí se tak, aby dohrála přesně s koncem úseku</option></select>
     <label for="skip">Přeskočit ticho na začátku skladby</label>
@@ -143,7 +143,7 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <div class="ctl" style="grid-template-columns:1fr 1fr"><button id="test">Test: pustit 1. skladbu</button><button id="logout">Odpojit Spotify</button></div>
   </details>
 
-  <p class="lab" id="ver">Verze 2026-11-28 15:30</p>
+  <p class="lab" id="ver">Verze 2026-11-28 16:20</p>
   <h2>Plán hodiny</h2>
   <ol class="plan" id="plan"></ol>
 </div>
@@ -151,7 +151,7 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
 <div id="crash" style="display:none;background:#5a1010;color:#fff;padding:12px;border-radius:12px;margin:12px;font:14px/1.4 system-ui;white-space:pre-wrap"></div>
 <script>
 window.__errs=[];
-window.addEventListener('error',function(e){var m=(e.message||'Chyba')+' @ '+(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+':'+(e.colno||'?');window.__errs.push(m);var c=document.getElementById('crash');if(c){c.style.display='block';c.textContent='Chyba aplikace (pošli screenshot):\n'+window.__errs.join('\n')+'\n'+navigator.userAgent;document.body.insertBefore(c,document.body.firstChild)}});
+window.addEventListener('error',function(e){var m=(e.message||'Chyba')+' @ '+(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+':'+(e.colno||'?');window.__errs.push(m);var c=document.getElementById('crash');if(c){c.style.display='block';c.textContent='Chyba aplikace (pošli screenshot):\n'+window.__errs.join('\n')+'\n'+navigator.userAgent;var bt=document.createElement('button');bt.textContent='Vynulovat nastavení aplikace a načíst znovu';bt.style.cssText='display:block;margin-top:10px;width:100%;min-height:48px;border-radius:10px;border:0;font:600 16px system-ui';bt.onclick=function(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('spin.')===0&&k!=='spin.tok')localStorage.removeItem(k)})}catch(x){}location.reload()};c.appendChild(bt);document.body.insertBefore(c,document.body.firstChild)}});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;window.dispatchEvent(new ErrorEvent('error',{message:'Promise: '+(r&&r.message||r)}))});
 </script>
 <script src="lessons.js?v=20261128b" onerror="window.dispatchEvent(new ErrorEvent('error',{message:'lessons.js se nenačetl'}))"></script>
@@ -179,8 +179,11 @@ const LESSONS=window.LESSONS.map(L=>{
 });
 /* režim hudby: 'segments' = každý úsek nová skladba, 'continuous' = playlist za sebou */
 function applyMode(L){
-  L.music=store.get('mode.'+L.id)||(Array.isArray(L.musicDefault)?'custom':L.musicDefault)||'segments';
-  L.align=store.get('align.'+L.id)||L.alignDefault;
+  const custom=Array.isArray(L.musicDefault);
+  let m=store.get('mode.'+L.id)||(custom?'custom':L.musicDefault)||'segments';
+  if(!['segments','continuous','custom'].includes(m)||(m==='custom'&&!custom))m=custom?'custom':'segments';
+  L.music=m;
+  L.align=['start','end'].includes(store.get('align.'+L.id))?store.get('align.'+L.id):L.alignDefault;
   if(L.music==='continuous')L.cues=[{a:0,b:Infinity,t:0}];
   else if(L.music==='custom')L.cues=L.musicDefault.map(m=>({a:ts(m[0]),b:ts(m[1]),t:m[2]-1}));
   else L.cues=L.segs.map((s,i)=>({a:s.a,b:s.b,t:i}));
@@ -466,7 +469,9 @@ $('setbox').addEventListener('toggle',()=>{if($('setbox').open&&store.get('tok')
 $('test').onclick=()=>safe(async()=>{await prepare();await api('PUT','/me/player/play'+devQ(),{context_uri:'spotify:playlist:'+$('pl').value,offset:{position:0},position_ms:0})});
 $('login').onclick=()=>{if(store.get('tok')&&!$('mdot').classList.contains('bad'))$('setbox').open=true;else login()};
 $('logout').onclick=()=>{store.del('tok');tracks=[];setMusic('','Spotify nepřipojeno');$('login').textContent='Připojit';buildPlan()};
-function syncModeUI(){$('mcustom').hidden=!Array.isArray(L.musicDefault);$('mmode').value=L.music;$('malign').value=L.align;$('malign').disabled=L.music==='continuous'}
+function syncModeUI(){const sel=$('mmode'),has=[...sel.options].some(o=>o.value==='custom');
+  if(Array.isArray(L.musicDefault)&&!has)sel.add(new Option('Podle plánu lekce','custom'));
+  if(!Array.isArray(L.musicDefault)&&has)sel.remove([...sel.options].findIndex(o=>o.value==='custom'));$('mmode').value=L.music;$('malign').value=L.align;$('malign').disabled=L.music==='continuous'}
 $('mmode').onchange=()=>{store.set('mode.'+L.id,$('mmode').value);applyMode(L);syncModeUI();lastCue=cueAt(elapsed());checkPlan();buildPlan();if(st.run&&tracks.length)safe(()=>playAt(elapsed(),false))};
 $('malign').onchange=()=>{store.set('align.'+L.id,$('malign').value);applyMode(L);syncModeUI();checkPlan();buildPlan();if(st.run&&tracks.length)safe(()=>playAt(elapsed(),false))};
 syncModeUI();
