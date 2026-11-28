@@ -143,12 +143,19 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <div class="ctl" style="grid-template-columns:1fr 1fr"><button id="test">Test: pustit 1. skladbu</button><button id="logout">Odpojit Spotify</button></div>
   </details>
 
-  <p class="lab" id="ver">Verze 2026-11-28 15:20</p>
+  <p class="lab" id="ver">Verze 2026-11-28 15:30</p>
   <h2>Plán hodiny</h2>
   <ol class="plan" id="plan"></ol>
 </div>
 
-<script src="lessons.js?v=20261128a"></script>
+<div id="crash" style="display:none;background:#5a1010;color:#fff;padding:12px;border-radius:12px;margin:12px;font:14px/1.4 system-ui;white-space:pre-wrap"></div>
+<script>
+window.__errs=[];
+window.addEventListener('error',function(e){var m=(e.message||'Chyba')+' @ '+(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+':'+(e.colno||'?');window.__errs.push(m);var c=document.getElementById('crash');if(c){c.style.display='block';c.textContent='Chyba aplikace (pošli screenshot):\n'+window.__errs.join('\n')+'\n'+navigator.userAgent;document.body.insertBefore(c,document.body.firstChild)}});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;window.dispatchEvent(new ErrorEvent('error',{message:'Promise: '+(r&&r.message||r)}))});
+</script>
+<script src="lessons.js?v=20261128b" onerror="window.dispatchEvent(new ErrorEvent('error',{message:'lessons.js se nenačetl'}))"></script>
+<script>if(!window.LESSONS)window.dispatchEvent(new ErrorEvent('error',{message:'LESSONS chybí po načtení lessons.js'}))</script>
 <script>
 {
 const CLIENT_ID='0b8e13fae4a04d0fa14a40fd2e37c266';
