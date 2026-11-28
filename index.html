@@ -234,7 +234,7 @@ async function api(method,path,body,retry){
 }
 
 /* ---------- Spotify: playlisty, zařízení, přehrávání ---------- */
-let lastPoll=0,tracks=[],devices=[],now=null,busy=false,lastDiag='',lead=store.get('lead')||0.8;
+let myId=null,lastPoll=0,tracks=[],devices=[],now=null,busy=false,lastDiag='',lead=store.get('lead')||0.8;
 function setMusic(state,text,sub){
   $('mdot').className='dot '+(state||'');
   $('login').textContent=state==='bad'?'Připojit znovu':(store.get('tok')?'Nastavení':'Připojit');
@@ -244,15 +244,21 @@ async function loadPlaylists(){
   let url='/me/playlists?limit=50',all=[];
   for(let i=0;url&&i<6;i++){const j=await api('GET',url);all=all.concat(j.items||[]);url=j.next?j.next.replace(API,''):null}
   all=all.filter(Boolean);
+  if(!myId){try{myId=(await api('GET','/me')).id}catch(e){}}
+  const mine=p=>!myId||(p.owner&&p.owner.id===myId)||p.collaborative;
   const cyc=p=>/^cycling/i.test(p.name);
   all.sort((a,b)=>cyc(b)-cyc(a)||(cyc(a)&&cyc(b)?b.name.localeCompare(a.name):0));
   const saved=store.get('pl.'+L.id);
-  let pick=saved&&all.find(p=>p.id===saved)?saved:'';
-  if(!pick&&L.playlistName){const m=all.find(p=>p.name===L.playlistName);if(m)pick=m.id}
-  $('pl').innerHTML='<option value="">— vyber playlist —</option>'+all.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  let pick=saved&&all.find(p=>p.id===saved&&mine(p))?saved:'';
+  if(!pick&&L.playlistName){const m=all.find(p=>p.name===L.playlistName&&mine(p));if(m)pick=m.id}
+  const own=all.filter(mine),other=all.filter(p=>!mine(p));
+  $('pl').innerHTML='<option value="">— vyber playlist —</option>'+own.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')
+    +(other.length?'<optgroup label="Cizí playlisty – Spotify je aplikaci nedovolí přečíst">'+other.map(p=>`<option value="${esc(p.id)}" disabled>${esc(p.name)} (${esc(p.owner&&p.owner.display_name||'cizí')})</option>`).join('')+'</optgroup>':'');
   $('pl').value=pick;
-  if(pick){store.set('pl.'+L.id,pick);await loadTracks(pick)}else{tracks=[];checkPlan()}
+  if(saved&&!pick)store.set('pl.'+L.id,'');
+  if(pick){store.set('pl.'+L.id,pick);await loadTracks(pick).catch(err=>{tracks=[];checkPlan();$('plwarn').textContent=plErr(err)})}else{tracks=[];checkPlan()}
 }
+const plErr=err=>/403/.test(err.message)?'Tenhle playlist Spotify aplikaci nedovolí přečíst (není tvůj). Zkopíruj si ho: ve Spotify ⋯ → Přidat do jiného playlistu → Nový playlist, a vyber kopii.':err.message;
 async function loadTracks(id){
   let url=`/playlists/${id}/items?limit=50`,all=[];
   for(let i=0;url&&i<6;i++){const j=await api('GET',url);all=all.concat(j.items||[]);url=j.next?j.next.replace(API,''):null}
@@ -437,7 +443,7 @@ $('lesson').onchange=()=>{
   L=LESSONS.find(x=>x.id===$('lesson').value);st={lesson:L.id,run:false,t0:0,acc:0};save();releaseWake();tracks=[];lastCue=-1;syncModeUI();checkPlan();buildPlan();
   if(store.get('tok'))safe(loadPlaylists);
 };
-$('pl').onchange=()=>{store.set('pl.'+L.id,$('pl').value);tracks=[];buildPlan();if($('pl').value)safe(()=>loadTracks($('pl').value));else checkPlan()};
+$('pl').onchange=()=>{store.set('pl.'+L.id,$('pl').value);tracks=[];buildPlan();if($('pl').value)safe(()=>loadTracks($('pl').value).catch(err=>{$('plwarn').textContent=plErr(err);$('setbox').open=true}));else checkPlan()};
 $('dev').onchange=()=>{store.set('dev',$('dev').value);devInfo()};
 $('devr').onclick=async()=>{
   $('devr').disabled=true;$('devinfo').textContent='Hledám zařízení…';
