@@ -148,7 +148,7 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <div class="ctl" style="grid-template-columns:1fr 1fr"><button id="test">Test: pustit 1. skladbu</button><button id="logout">Odpojit Spotify</button></div>
   </details>
 
-  <p class="lab" id="ver">Verze 2026-11-29 08:00</p>
+  <p class="lab" id="ver">Verze 2026-11-29 08:20</p>
   <h2>Plán hodiny</h2>
   <ol class="plan" id="plan"></ol>
 </div>
@@ -197,7 +197,7 @@ LESSONS.forEach(applyMode);
 
 let st=store.get('state')||{lesson:LESSONS[0].id,run:false,t0:0,acc:0};
 let L=LESSONS.find(x=>x.id===st.lesson)||LESSONS[0];
-let wake=null,lastIdx=-1,lastAlert=false,lastCue=-1;
+let wake=null,lastIdx=-1,lastAlert=false,lastCue='';
 
 /* ---------- Spotify: přihlášení (PKCE) ---------- */
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -288,7 +288,7 @@ function checkPlan(){
   if(!$('pl').value)w='Vyber playlist pro tuto lekci.';
   else if(!tracks.length)w='Playlist se nepodařilo načíst (musí být tvůj nebo společný).';
   else if(tracks.length<need)w=`Lekce má ${need} úseků – playlist potřebuje ${need} skladeb, má jich ${tracks.length}. Úseky bez skladby označuje plán níže.`;
-  else if(L.music!=='continuous'){const short=L.cues.filter(c=>tracks[c.t]&&tracks[c.t].dur<c.b-c.a-1).length;if(short)w=`${short}× je skladba kratší než její úsek (v plánu označeno ⚠) – dohraje dřív a naskočí další.`}
+  else if(L.music!=='continuous'){const short=L.cues.filter(c=>tracks[c.t]&&tracks[c.t].dur<c.b-c.a-1).length;if(short)w=`${short}× je skladba kratší než její úsek (v plánu označeno ↻) – po dohrání se pustí znovu od třetiny, další skladba začne až s novým úsekem.`}
   else if(L.music==='continuous'){const sum=tracks.reduce((a,t)=>a+t.dur,0);if(sum<L.total)w=`Playlist trvá ${fmt(sum)}, hodina ${fmt(L.total)} – na konci dojde hudba.`}
   $('plwarn').textContent=w;
 }
@@ -320,10 +320,18 @@ function target(e){
   const sk=+$('skip').value||0,tr=+$('trim').value||0;
   const start=(L.music!=='continuous'&&L.align==='end'&&isFinite(slot))?Math.max(sk,d-tr-slot):(L.music==='continuous'&&ci>0?0:sk);
   let pos=start+(e-c.a);
+  if(L.music!=='continuous'&&isFinite(slot)){
+    /* skladba kratší než úsek: po dohrání se pustí znovu od třetiny (zhruba od refrénu) */
+    const end=d-0.6;let loop=0;
+    if(pos>=end){const ls=loopFrom(d),span=Math.max(5,end-ls),over=pos-end;loop=1+Math.floor(over/span);pos=ls+(over%span)}
+    return{ci,idx,pos,uri:tracks[idx].uri,loop};
+  }
   while(tracks[idx]&&pos>=tracks[idx].dur-0.3){pos-=tracks[idx].dur;idx++}
   if(!tracks[idx])return null;
-  return{ci,idx,pos,uri:tracks[idx].uri};
+  return{ci,idx,pos,uri:tracks[idx].uri,loop:0};
 }
+const loopFrom=d=>Math.round(d/3);
+const keyAt=e=>{const t=tracks.length?target(e):null;return t?t.ci+':'+t.loop:cueAt(e)+':0'};
 async function fadeTo(vol,ms){
   const d=curDev();if(!d||!d.supports_volume||!$('fade').checked)return;
   const from=d.volume_percent??70,steps=5;
@@ -383,7 +391,7 @@ const save=()=>store.set('state',st);
 const idxAt=e=>{for(let i=0;i<L.segs.length;i++)if(e<L.segs[i].b)return i;return L.segs.length-1};
 const cueAt=e=>{let ci=0;for(let i=0;i<L.cues.length;i++)if(L.cues[i].a<=e)ci=i;return ci};
 function setT(v){
-  v=Math.max(0,Math.min(L.total,v));st.acc=v;if(st.run)st.t0=Date.now();save();lastCue=cueAt(v);render(true);
+  v=Math.max(0,Math.min(L.total,v));st.acc=v;if(st.run)st.t0=Date.now();save();lastCue=keyAt(v);render(true);
   if(st.run&&tracks.length)safe(()=>playAt(v,false));
 }
 function buildPlan(){
@@ -393,7 +401,7 @@ function buildPlan(){
     let m='';
     if(per&&tracks.length){if(!t)m='⚠ chybí skladba č. '+(i+1)+' · ';
       else{const sk=+$('skip').value||0,tr=+$('trim').value||0,st0=L.align==='end'?Math.max(sk,t.dur-tr-len):sk;
-        m=`♪ ${i+1}. ${esc(t.name)} (${fmt(t.dur)})`+(t.dur-st0<len-1?` ⚠ o ${fmt(len-(t.dur-st0))} kratší`:(st0>=1?` · od ${fmt(st0)}`:''))+' · '}}
+        m=`♪ ${i+1}. ${esc(t.name)} (${fmt(t.dur)})`+(t.dur-st0<len-1?` ↻ o ${fmt(len-(t.dur-st0))} kratší – opakuje od ${fmt(loopFrom(t.dur))}`:(st0>=1?` · od ${fmt(st0)}`:''))+' · '}}
     return `<li data-i="${i}" style="--k:${col(s.k)}"><span class="num">${fmt2(s.a)}</span><span>${esc(s.n)}<small>${m}${esc(s.r)} RPM</small></span><span class="num">${fmt(len)}</span></li>`}).join('');
   lastIdx=-1;render(true);
 }
@@ -428,7 +436,7 @@ function render(force){
   $('go').textContent=st.run?'Pauza':(e>0&&e<L.total?'Pokračovat':(e>=L.total?'Hotovo – znovu':'Start'));
   $('go').classList.toggle('pause',st.run);
   if(st.run){
-    const ci=cueAt(Math.min(L.total-0.01,e+lead));if(ci!==lastCue){const first=lastCue<0;lastCue=ci;if(!first)onCue(ci)}
+    const ci=keyAt(Math.min(L.total-0.01,e+lead));if(ci!==lastCue){const first=lastCue==='';lastCue=ci;if(!first)onCue(ci)}
     if(e>=L.total){st.acc=L.total;st.run=false;save();releaseWake();safe(async()=>{await fadeTo(5,4000);await api('PUT','/me/player/pause'+devQ())})}
   }
 }
@@ -442,7 +450,7 @@ $('go').onclick=()=>{
   if(st.run){st.acc=e;st.run=false;save();releaseWake();render(true);
     if(store.get('tok'))safe(()=>api('PUT','/me/player/pause'+devQ()));return}
   const startAt=e>=L.total?0:e;
-  const begin=()=>{st.acc=startAt;st.t0=Date.now();st.run=true;lastCue=cueAt(startAt);save();getWake();render(true)};
+  const begin=()=>{st.acc=startAt;st.t0=Date.now();st.run=true;lastCue=keyAt(startAt);save();getWake();render(true)};
   if(!store.get('tok')){begin();return}
   $('go').disabled=true;$('go').textContent='Spouštím hudbu…';
   safe(async()=>{try{await prepare();await playAt(startAt,false);begin()}finally{$('go').disabled=false;render(true)}});
@@ -458,7 +466,7 @@ $('plan').onclick=ev=>{const li=ev.target.closest('li');if(li)setT(L.segs[+li.da
 $('strip').onclick=ev=>{const r=$('strip').getBoundingClientRect();setT((ev.clientX-r.left)/r.width*L.total)};
 $('lesson').onchange=()=>{
   if(st.run&&store.get('tok'))safe(()=>api('PUT','/me/player/pause'+devQ()));
-  L=LESSONS.find(x=>x.id===$('lesson').value);st={lesson:L.id,run:false,t0:0,acc:0};save();releaseWake();tracks=[];lastCue=-1;syncModeUI();checkPlan();buildPlan();
+  L=LESSONS.find(x=>x.id===$('lesson').value);st={lesson:L.id,run:false,t0:0,acc:0};save();releaseWake();tracks=[];lastCue='';syncModeUI();checkPlan();buildPlan();
   if(store.get('tok'))safe(loadPlaylists);
 };
 $('pl').onchange=()=>{store.set('pl.'+L.id,$('pl').value);tracks=[];buildPlan();if($('pl').value)safe(()=>loadTracks($('pl').value).catch(err=>{$('plwarn').textContent=plErr(err);$('setbox').open=true}));else checkPlan()};
@@ -501,7 +509,7 @@ async function createPlaylist(){
     res.push(r);
     const s=L.segs[i],len=s?s.b-s.a:0;
     const li=document.createElement('li');
-    li.textContent=r?`${r.name} – ${r.artist} (${fmt(r.dur)})${!r.ok?' ⚠ ověř, jestli je to správná verze':''}${s&&r.dur<len+2?' ⚠ kratší než úsek':''}`:`⚠ Nenalezeno: ${songs[i][0]} – ${songs[i][1]}`;
+    li.textContent=r?`${r.name} – ${r.artist} (${fmt(r.dur)})${!r.ok?' ⚠ ověř, jestli je to správná verze':''}${s&&r.dur<len+2?' ↻ kratší než úsek – zopakuje se od refrénu':''}`:`⚠ Nenalezeno: ${songs[i][0]} – ${songs[i][1]}`;
     $('mklist').appendChild(li);
   }
   const uris=res.filter(Boolean).map(r=>r.uri);
@@ -526,7 +534,7 @@ $('mk').onclick=()=>{$('mk').disabled=true;safe(async()=>{try{await createPlayli
 function syncModeUI(){syncMk();const sel=$('mmode'),has=[...sel.options].some(o=>o.value==='custom');
   if(Array.isArray(L.musicDefault)&&!has)sel.add(new Option('Podle plánu lekce','custom'));
   if(!Array.isArray(L.musicDefault)&&has)sel.remove([...sel.options].findIndex(o=>o.value==='custom'));$('mmode').value=L.music;$('malign').value=L.align;$('malign').disabled=L.music==='continuous'}
-$('mmode').onchange=()=>{store.set('mode.'+L.id,$('mmode').value);applyMode(L);syncModeUI();lastCue=cueAt(elapsed());checkPlan();buildPlan();if(st.run&&tracks.length)safe(()=>playAt(elapsed(),false))};
+$('mmode').onchange=()=>{store.set('mode.'+L.id,$('mmode').value);applyMode(L);syncModeUI();lastCue=keyAt(elapsed());checkPlan();buildPlan();if(st.run&&tracks.length)safe(()=>playAt(elapsed(),false))};
 $('malign').onchange=()=>{store.set('align.'+L.id,$('malign').value);applyMode(L);syncModeUI();checkPlan();buildPlan();if(st.run&&tracks.length)safe(()=>playAt(elapsed(),false))};
 syncModeUI();
 for(const [id,def] of [['skip','1'],['trim','3']]){const v=store.get('opt.'+id);$(id).value=v!=null?v:def;$(id).onchange=()=>{store.set('opt.'+id,$(id).value);checkPlan();buildPlan()}}
