@@ -50,6 +50,7 @@ select,input{font:600 16px Barlow,sans-serif;color:var(--ink);background:var(--p
 .facts b{display:block;font-size:30px;line-height:1.1}
 .iv{margin-top:10px;display:none;align-items:center;justify-content:space-between;gap:8px;background:var(--k);color:#111;border-radius:10px;padding:8px 12px;font-weight:600}
 .iv b{font-size:30px}
+.beat{margin-top:10px;font-size:15px;color:var(--mute)}.beat b{color:var(--ink)}
 .next{background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;border-left:6px solid var(--nk,var(--e))}
 .next strong{font-size:19px;display:block;line-height:1.2}
 .next .num{font-size:30px;font-weight:700}
@@ -105,6 +106,7 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
       <div><span class="lab">Úsilí</span><b class="num" id="rpe">—</b></div>
     </div>
     <div class="iv" id="iv"><span id="ivname">Rychle</span><b class="num" id="ivrem">0:30</b></div>
+    <div class="beat" id="beat"></div>
   </section>
 
   <div class="next" id="nextbox"><div><span class="lab">Potom</span><strong id="next">—</strong><span class="lab" id="nextinfo"></span></div><span class="num" id="nextin">0:00</span></div>
@@ -148,7 +150,7 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <div class="ctl" style="grid-template-columns:1fr 1fr"><button id="test">Test: pustit 1. skladbu</button><button id="logout">Odpojit Spotify</button></div>
   </details>
 
-  <p class="lab" id="ver">Verze 2026-11-29 08:20</p>
+  <p class="lab" id="ver">Verze 2026-12-05 10:30</p>
   <h2>Plán hodiny</h2>
   <ol class="plan" id="plan"></ol>
 </div>
@@ -159,7 +161,7 @@ window.__errs=[];
 window.addEventListener('error',function(e){var m=(e.message||'Chyba')+' @ '+(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+':'+(e.colno||'?');window.__errs.push(m);var c=document.getElementById('crash');if(c){c.style.display='block';c.textContent='Chyba aplikace (pošli screenshot):\n'+window.__errs.join('\n')+'\n'+navigator.userAgent;var bt=document.createElement('button');bt.textContent='Vynulovat nastavení aplikace a načíst znovu';bt.style.cssText='display:block;margin-top:10px;width:100%;min-height:48px;border-radius:10px;border:0;font:600 16px system-ui';bt.onclick=function(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('spin.')===0&&k!=='spin.tok')localStorage.removeItem(k)})}catch(x){}location.reload()};c.appendChild(bt);document.body.insertBefore(c,document.body.firstChild)}});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;window.dispatchEvent(new ErrorEvent('error',{message:'Promise: '+(r&&r.message||r)}))});
 </script>
-<script src="lessons.js?v=20261129a" onerror="window.dispatchEvent(new ErrorEvent('error',{message:'lessons.js se nenačetl'}))"></script>
+<script src="lessons.js?v=20261205a" onerror="window.dispatchEvent(new ErrorEvent('error',{message:'lessons.js se nenačetl'}))"></script>
 <script>if(!window.LESSONS)window.dispatchEvent(new ErrorEvent('error',{message:'LESSONS chybí po načtení lessons.js'}))</script>
 <script>
 {
@@ -394,6 +396,7 @@ function setT(v){
   v=Math.max(0,Math.min(L.total,v));st.acc=v;if(st.run)st.t0=Date.now();save();lastCue=keyAt(v);render(true);
   if(st.run&&tracks.length)safe(()=>playAt(v,false));
 }
+const beatOf=i=>{const s=L.music==='segments'&&Array.isArray(L.songs)&&L.songs[i];if(!s||!s[2])return null;const d=s[3]||1;return{bpm:s[2],d,rpm:Math.round(s[2]/d)}};
 function buildPlan(){
   $('strip').innerHTML=L.segs.map(s=>`<i style="width:${(s.b-s.a)/L.total*100}%;background:${col(s.k)}"></i>`).join('')+'<div class="needle" id="needle"></div>';
   const per=L.music==='segments';
@@ -402,7 +405,9 @@ function buildPlan(){
     if(per&&tracks.length){if(!t)m='⚠ chybí skladba č. '+(i+1)+' · ';
       else{const sk=+$('skip').value||0,tr=+$('trim').value||0,st0=L.align==='end'?Math.max(sk,t.dur-tr-len):sk;
         m=`♪ ${i+1}. ${esc(t.name)} (${fmt(t.dur)})`+(t.dur-st0<len-1?` ↻ o ${fmt(len-(t.dur-st0))} kratší – opakuje od ${fmt(loopFrom(t.dur))}`:(st0>=1?` · od ${fmt(st0)}`:''))+' · '}}
-    return `<li data-i="${i}" style="--k:${col(s.k)}"><span class="num">${fmt2(s.a)}</span><span>${esc(s.n)}<small>${m}${esc(s.r)} RPM</small></span><span class="num">${fmt(len)}</span></li>`}).join('');
+    const bt=beatOf(i);if(!m&&bt)m=`♪ ${esc(L.songs[i][0])} · `;
+    const rp=bt?`${bt.bpm} BPM → ${bt.rpm} RPM${bt.d===2?' (½)':''}`:`${esc(s.r)} RPM`;
+    return `<li data-i="${i}" style="--k:${col(s.k)}"><span class="num">${fmt2(s.a)}</span><span>${esc(s.n)}<small>${m}${rp}</small></span><span class="num">${fmt(len)}</span></li>`}).join('');
   lastIdx=-1;render(true);
 }
 function render(force){
@@ -420,6 +425,7 @@ function render(force){
     $('segno').textContent=`Úsek ${i+1} · ${fmt2(s.a)}–${fmt2(s.b)}`;
     $('seg').textContent=s.n;$('cue').textContent=s.c;
     $('rpm').textContent=s.r;$('rpe').textContent=s.p;
+    {const bt=beatOf(i);$('beat').innerHTML=bt?`♪ <b>${esc(L.songs[i][0])}</b> · ${bt.bpm} BPM → ${bt.rpm} RPM · ${bt.d===2?'šlap na každou 2. dobu':'šlap do každé doby'}`:''}
     if(n){$('next').textContent=n.n;$('nextinfo').textContent=`${n.r} RPM · ${fmt(n.b-n.a)}`;$('nextbox').style.setProperty('--nk',col(n.k))}
     else{$('next').textContent='Konec hodiny';$('nextinfo').textContent='';$('nextbox').style.setProperty('--nk',col('c'))}
     document.querySelectorAll('.plan li').forEach((li,j)=>{li.classList.toggle('now',j===i);li.classList.toggle('done',j<i)});
