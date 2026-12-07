@@ -96,7 +96,7 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
 .cue{font-size:15px;line-height:1.3;margin:0 0 6px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .big{flex-direction:column;gap:0}
-.big b{font-size:clamp(64px,22vw,104px)}
+.big b{font-size:clamp(60px,20vw,92px)}
 .big span{font-size:18px}
 .facts{display:grid;grid-template-columns:1fr;gap:6px}
 .facts div{padding:4px 10px;min-width:92px}
@@ -131,7 +131,6 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
       <div class="facts">
         <div><span class="lab">RPM</span><b class="num" id="rpm">—</b></div>
         <div id="gripbox" hidden><span class="lab">Úchop</span><b class="num" id="grip">—</b></div>
-        <div><span class="lab">Úsilí</span><b class="num" id="rpe">—</b></div>
       </div>
     </div>
     <div class="bar"><div id="segbar"></div></div>
@@ -182,7 +181,7 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <div class="ctl" style="grid-template-columns:1fr 1fr"><button id="test">Test: pustit 1. skladbu</button><button id="logout">Odpojit Spotify</button></div>
   </details>
 
-  <p class="lab" id="ver">Verze 2026-12-07 11:00</p>
+  <p class="lab" id="ver">Verze 2026-12-07 11:05</p>
   <h2>Plán hodiny</h2>
   <ol class="plan" id="plan"></ol>
 </div>
@@ -458,7 +457,7 @@ function render(force){
     $('card').style.setProperty('--k',col(s.k));
     $('segno').textContent=`Úsek ${i+1} · ${fmt2(s.a)}–${fmt2(s.b)}`;
     $('seg').textContent=s.n;$('cue').textContent=s.c;
-    $('rpm').textContent=s.r;$('rpe').textContent=s.p;
+    $('rpm').textContent=s.r;
     $('gripbox').hidden=!s.g;$('grip').textContent=s.g||'';
     {const bt=beatOf(i);$('beat').innerHTML=bt?`♪ <b>${esc(L.songs[i][0])}</b> · ${bt.bpm} BPM → ${bt.rpm} RPM · ${bt.d===2?'šlap na každou 2. dobu':'šlap do každé doby'}`:''}
     if(n){$('next').textContent=n.n;$('nextinfo').textContent=`${n.r} RPM${n.g?' · úchop '+n.g:''} · ${fmt(n.b-n.a)}`;$('nextbox').style.setProperty('--nk',col(n.k))}
