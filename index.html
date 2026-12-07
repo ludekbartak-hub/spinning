@@ -77,21 +77,48 @@ button:disabled{opacity:.5}
 .confirm{display:none;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .confirm.show{display:grid}
 h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
+
+.wrap{gap:8px}
+.music{min-height:44px;padding:4px 6px 4px 12px}
+.music .txt{display:flex;flex-direction:column;line-height:1.2;font-size:13px;color:var(--mute);overflow:hidden}
+.music .txt>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music .txt small{display:inline;font-size:12px}
+.lname{color:var(--ink);font-weight:600;font-size:14px}
+.music button{min-height:36px}
+.clockrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.clockrow>b{font-size:clamp(34px,10vw,44px);font-weight:700;line-height:1}
+.clockinfo{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.clockinfo .num{font-size:20px;color:var(--mute);line-height:1.1}
+.strip{height:14px}
+.card{padding:12px 14px;border-top-width:6px;border-radius:16px}
+.card .lab{font-size:12px}
+.seg{font-size:clamp(26px,8vw,36px);margin:0 0 2px}
+.cue{font-size:15px;line-height:1.3;margin:0 0 6px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.big{flex-direction:column;gap:0}
+.big b{font-size:clamp(64px,22vw,104px)}
+.big span{font-size:18px}
+.facts{display:grid;grid-template-columns:1fr;gap:6px}
+.facts div{padding:4px 10px;min-width:92px}
+.facts b{font-size:24px}
+.bar{height:8px;margin:8px 0 0}
+.beat{margin-top:6px;font-size:13px;line-height:1.3}
+.next{padding:8px 12px}
+.next strong{font-size:17px}
+.next .num{font-size:26px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <select id="lesson" aria-label="Lekce"></select>
-
   <div class="music">
     <span class="dot" id="mdot"></span>
-    <div class="txt" id="mtxt">Spotify nepřipojeno</div>
+    <div class="txt"><span id="lname" class="lname"></span><span id="mtxt">Spotify nepřipojeno</span></div>
     <button id="login" class="spot">Připojit</button>
   </div>
 
-  <div>
-    <div class="clock"><b class="num" id="tot">00:00</b><span class="num" id="left">zbývá 60:00</span></div>
-    <div class="lab" id="phase">Hodina · připraveno</div>
+  <div class="clockrow">
+    <b class="num" id="tot">00:00</b>
+    <div class="clockinfo"><span class="num" id="left">zbývá 60:00</span><span class="lab" id="phase">Hodina · připraveno</span></div>
   </div>
   <div class="strip" id="strip" title="Klepni pro skok v hodině"></div>
 
@@ -99,13 +126,15 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <div class="lab" id="segno">Úsek 1</div>
     <div class="seg" id="seg">—</div>
     <p class="cue" id="cue"></p>
-    <div class="big num"><b id="rem">0:00</b><span id="segof">/ 0:00</span></div>
-    <div class="bar"><div id="segbar"></div></div>
-    <div class="facts">
-      <div><span class="lab">Kadence</span><b class="num" id="rpm">—</b></div>
-      <div><span class="lab">Úsilí</span><b class="num" id="rpe">—</b></div>
-      <div id="gripbox" hidden><span class="lab">Úchop</span><b class="num" id="grip">—</b></div>
+    <div class="main">
+      <div class="big num"><b id="rem">0:00</b><span id="segof">/ 0:00</span></div>
+      <div class="facts">
+        <div><span class="lab">RPM</span><b class="num" id="rpm">—</b></div>
+        <div id="gripbox" hidden><span class="lab">Úchop</span><b class="num" id="grip">—</b></div>
+        <div><span class="lab">Úsilí</span><b class="num" id="rpe">—</b></div>
+      </div>
     </div>
+    <div class="bar"><div id="segbar"></div></div>
     <div class="iv" id="iv"><span id="ivname">Rychle</span><b class="num" id="ivrem">0:30</b></div>
     <div class="beat" id="beat"></div>
   </section>
@@ -123,7 +152,9 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
   <div class="confirm" id="confirm"><button id="yes">Ano, vynulovat</button><button id="no">Zpět</button></div>
 
   <details class="set" id="setbox">
-    <summary>Nastavení hudby</summary>
+    <summary>Nastavení: lekce a hudba</summary>
+    <label for="lesson">Lekce</label>
+    <select id="lesson" aria-label="Lekce"></select>
     <label for="pl">Playlist této lekce</label>
     <select id="pl"><option value="">— připoj Spotify —</option></select>
     <div class="warn" id="plwarn"></div>
@@ -151,7 +182,7 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <div class="ctl" style="grid-template-columns:1fr 1fr"><button id="test">Test: pustit 1. skladbu</button><button id="logout">Odpojit Spotify</button></div>
   </details>
 
-  <p class="lab" id="ver">Verze 2026-12-05 11:00</p>
+  <p class="lab" id="ver">Verze 2026-12-07 11:00</p>
   <h2>Plán hodiny</h2>
   <ol class="plan" id="plan"></ol>
 </div>
@@ -162,7 +193,7 @@ window.__errs=[];
 window.addEventListener('error',function(e){var m=(e.message||'Chyba')+' @ '+(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+':'+(e.colno||'?');window.__errs.push(m);var c=document.getElementById('crash');if(c){c.style.display='block';c.textContent='Chyba aplikace (pošli screenshot):\n'+window.__errs.join('\n')+'\n'+navigator.userAgent;var bt=document.createElement('button');bt.textContent='Vynulovat nastavení aplikace a načíst znovu';bt.style.cssText='display:block;margin-top:10px;width:100%;min-height:48px;border-radius:10px;border:0;font:600 16px system-ui';bt.onclick=function(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('spin.')===0&&k!=='spin.tok')localStorage.removeItem(k)})}catch(x){}location.reload()};c.appendChild(bt);document.body.insertBefore(c,document.body.firstChild)}});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;window.dispatchEvent(new ErrorEvent('error',{message:'Promise: '+(r&&r.message||r)}))});
 </script>
-<script src="lessons.js?v=20261205b" onerror="window.dispatchEvent(new ErrorEvent('error',{message:'lessons.js se nenačetl'}))"></script>
+<script src="lessons.js?v=20261207a" onerror="window.dispatchEvent(new ErrorEvent('error',{message:'lessons.js se nenačetl'}))"></script>
 <script>if(!window.LESSONS)window.dispatchEvent(new ErrorEvent('error',{message:'LESSONS chybí po načtení lessons.js'}))</script>
 <script>
 {
@@ -257,7 +288,7 @@ let myId=null,lastPoll=0,tracks=[],devices=[],now=null,busy=false,lastDiag='',le
 function setMusic(state,text,sub){
   $('mdot').className='dot '+(state||'');
   $('login').textContent=state==='bad'?'Připojit znovu':(store.get('tok')?'Nastavení':'Připojit');
-  $('mtxt').innerHTML=esc(text)+(sub?'<small>'+esc(sub)+'</small>':'');
+  $('mtxt').innerHTML=esc(text)+(sub?' · <small>'+esc(sub)+'</small>':'');
 }
 async function loadPlaylists(){
   let url='/me/playlists?limit=50',all=[];
@@ -400,6 +431,7 @@ function setT(v){
 }
 const beatOf=i=>{const s=L.music==='segments'&&Array.isArray(L.songs)&&L.songs[i];if(!s||!s[2])return null;const d=s[3]||1;return{bpm:s[2],d,rpm:Math.round(s[2]/d)}};
 function buildPlan(){
+  $('lname').textContent=L.name;
   $('strip').innerHTML=L.segs.map(s=>`<i style="width:${(s.b-s.a)/L.total*100}%;background:${col(s.k)}"></i>`).join('')+'<div class="needle" id="needle"></div>';
   const per=L.music==='segments';
   $('plan').innerHTML=L.segs.map((s,i)=>{const t=per&&tracks[i],len=s.b-s.a;
@@ -417,7 +449,7 @@ function render(force){
   const into=e-s.a,len=s.b-s.a,rem=s.b-e;
   $('tot').textContent=fmt2(e);
   $('left').textContent='zbývá '+fmt2(L.total-e);
-  $('phase').textContent=`Hodina ${Math.round(e/L.total*100)} % · úsek ${i+1} z ${L.segs.length}`+(st.run?'':(e>0?' · pauza':' · připraveno'));
+  $('phase').textContent=`úsek ${i+1} z ${L.segs.length} · ${Math.round(e/L.total*100)} %`+(st.run?'':(e>0?' · pauza':' · připraveno'));
   const nd=$('needle');if(nd)nd.style.left=`calc(${e/L.total*100}% - 1px)`;
   $('rem').textContent=fmt(rem);
   $('segof').textContent=`${fmt(into)} / ${fmt(len)}`;

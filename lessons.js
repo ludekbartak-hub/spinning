@@ -8,6 +8,83 @@
 // Každý týden stačí vytvořit nový playlist se skladbami v pořadí úseků a vybrat ho v aplikaci.
 window.LESSONS = [
 {
+  id: 'l20261213', name: 'Od nejtěžšího · 13. 12. 2026 (28 úseků)', playlistName: 'Cycling20261213',
+  music: 'segments', align: 'start',
+  // Série se zkracují: 1. série má pracovní úseky o 15 s delší, 2. základní, 3. o 15 s kratší.
+  // Kadence drženy do 110 RPM (doporučení Spinning®: rovina 80–110 RPM).
+  // skladby v pořadí úseků: [název, interpret, tempo BPM, dělitel, (start od vteřiny)]
+  // tempa ověřena 5.–7. 12. 2026 (Wikipedia, karaoke-version, songbpm, klang.io a další databáze BPM)
+  songs: [
+    ['Happy','Pharrell Williams',160,2],
+    ['Shape of You','Ed Sheeran',96,1],
+    // série 1 (nejdelší)
+    ['Thunderstruck','AC/DC',134,2],
+    ['Dance Monkey','Tones And I',98,1],
+    ["'Till I Collapse",'Eminem',171,2],
+    ['Despacito','Luis Fonsi',89,1],
+    ['Enter Sandman','Metallica',123,2,54],   // od 0:54 – hned hlavní riff s bicími
+    ['Shake It Off','Taylor Swift',160,2],
+    ["Can't Feel My Face",'The Weeknd',108,1],
+    ['Thinking Out Loud','Ed Sheeran',79,1],
+    // série 2
+    ['Seven Nation Army','The White Stripes',124,2],
+    ['Sunflower','Post Malone',90,1],
+    ['Thunder','Imagine Dragons',168,2],
+    ['Feel It Still','Portugal. The Man',79,1],
+    ['Sail','AWOLNATION',119,2],
+    ['Riptide','Vance Joy',102,1],
+    ['Rolling in the Deep','Adele',105,1],
+    ['Let Her Go','Passenger',75,1],
+    // série 3 (nejkratší)
+    ['Pompeii','Bastille',128,2],
+    ['Mr. Brightside','The Killers',148,2],
+    ['Hey Ya!','OutKast',160,2],
+    ["Don't Stop Me Now",'Queen',156,2],
+    ['Believer','Imagine Dragons',125,2],
+    ['Ho Hey','The Lumineers',80,1],
+    ["Hips Don't Lie",'Shakira',100,1],
+    ['Perfect','Ed Sheeran',63,1],
+    // závěr
+    ['Levitating','Dua Lipa',103,1],
+    ['Wish You Were Here','Pink Floyd',60,1]
+  ],
+  // úchop: 1 = střed řídítek, 2 = široce na příčce, 3 = konce řídítek
+  segs: [
+    ['00:00','03:00','Zahřátí','Lehký odpor, rozhýbej nohy a ramena; zkontroluj výšku sedla','80','2–3','e',{g:'1'}],
+    ['03:00','06:00','Rozjetí','Přidej odpor, najdi rytmus hudby','96','3–4','e',{g:'1'}],
+    // série 1: +15 s
+    ['06:00','09:45','Kopec vsedě 1/3 (nejdelší)','Těžký převod, šlapej silně na každou druhou dobu','67','7','h',{g:'2'}],
+    ['09:45','11:15','Mezivyjetí','Zlehči, rychlejší nohy, dýchej','98','3–4','e',{g:'1'}],
+    ['11:15','13:00','Dynamická stojka 1/3','Ze sedla, střední odpor, boky nad špičkou sedla, nohy „běží“','86','7–8','m',{g:'2'}],
+    ['13:00','14:30','Mezivyjetí','Do sedla, povol odpor','89','3–4','e',{g:'1'}],
+    ['14:30','17:15','Silová stojka 1/3','Velmi těžký odpor, pomalu – každý šlap do bubnu','62','8','h',{g:'3'}],
+    ['17:15','18:45','Mezivyjetí','Do sedla, uvolni ramena','80','3–4','e',{g:'1'}],
+    ['18:45','21:30','Kadence 1/3','Rychlé nohy, ale drž odpor, klidný trup','108','8','s',{g:'1'}],
+    ['21:30','23:00','Mezivyjetí a pití','Pomalu, napij se, dech dolů','79','2–3','e',{g:'1'}],
+    // série 2: základ
+    ['23:00','26:30','Kopec vsedě 2/3','Drž rytmus, silný šlap','62','7','h',{g:'2'}],
+    ['26:30','28:00','Mezivyjetí','Zlehči a roztoč nohy','90','3–4','e',{g:'1'}],
+    ['28:00','29:30','Dynamická stojka 2/3','Ze sedla, rytmicky, trup stabilní','84','7','m',{g:'2'}],
+    ['29:30','31:00','Mezivyjetí','Do sedla, povol odpor','79','3–4','e',{g:'1'}],
+    ['31:00','33:30','Silová stojka 2/3','Nejpomalejší stojka – maximální odpor, šlap do těžkého beatu','60','8','h',{g:'3'}],
+    ['33:30','35:00','Mezivyjetí','Do sedla, uvolni','102','3–4','e',{g:'1'}],
+    ['35:00','37:30','Kadence 2/3','Rychle a plynule, drž odpor','105','8','s',{g:'1'}],
+    ['37:30','39:00','Mezivyjetí a pití','Pomalé šlapání, napij se','75','2–3','e',{g:'1'}],
+    // série 3: −15 s
+    ['39:00','42:15','Kopec vsedě 3/3 (nejkratší)','Poslední kopec – vydrž do konce','64','7','h',{g:'2'}],
+    ['42:15','43:45','Mezivyjetí','Zlehči, nohy volně','74','3–4','e',{g:'1'}],
+    ['43:45','45:00','Dynamická stojka 3/3','Ze sedla, nohy rychle do rytmu','80','7–8','m',{g:'2'}],
+    ['45:00','46:30','Mezivyjetí','Do sedla, nadechni se','78','3–4','e',{g:'1'}],
+    ['46:30','48:45','Silová stojka 3/3','Poslední silová stojka – plný odpor, pomalu do bubnu','62','8','h',{g:'3'}],
+    ['48:45','50:15','Mezivyjetí','Do sedla, připrav se na kadenci','80','3–4','e',{g:'1'}],
+    ['50:15','52:30','Kadence 3/3','Poslední kadence – rychlé nohy, střední odpor','100','8','s',{g:'1'}],
+    ['52:30','54:00','Mezivyjetí','Zvolni, dech dolů','63–70','2–3','e',{g:'1'}],
+    // závěr
+    ['54:00','55:30','Vytočení laktátu','Lehký až střední odpor, vysoká plynulá kadence – vyplach nohou','100–105','4–5','m',{g:'1'}],
+    ['55:30','60:00','Dojezd a protažení','Zpomaluj, na konci bezpečně zastav a protáhni se','60','1','c',{g:'1'}]
+  ]
+},
+{
   id: 'l20261206', name: 'Silové stojky · 6. 12. 2026 (28 úseků)', playlistName: 'Cycling20261206',
   music: 'segments', align: 'start',
   // skladby v pořadí úseků: [název, interpret, tempo BPM, dělitel, (start od vteřiny)]
