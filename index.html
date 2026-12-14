@@ -106,6 +106,26 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
 .next{padding:8px 12px}
 .next strong{font-size:17px}
 .next .num{font-size:26px}
+.bldbtn{width:100%;margin-top:10px}
+.bld{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
+padding:0 max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.bld[hidden]{display:none}
+.bldhead{position:sticky;top:0;z-index:2;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) 0 8px;display:grid;gap:6px;border-bottom:1px solid var(--line)}
+.bldhead .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.bldhead h2{margin:0;font-size:22px}
+.bldhead button{min-height:44px}
+.bldmsg{font-size:14px;color:var(--m);min-height:1em}
+.bseg{background:var(--panel);border-radius:14px;padding:10px 12px;margin-top:10px;border-left:6px solid var(--k);display:grid;gap:6px}
+.bseg .hd{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.bseg .hd small{color:var(--mute);font-weight:500}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:center;text-align:left;min-height:48px;padding:6px 10px;font-weight:500}
+.opt .r{width:20px;height:20px;border-radius:50%;border:2px solid var(--mute)}
+.opt.on{border-color:var(--ok);background:#14261b}.opt.on .r{border:6px solid var(--ok)}
+.opt small{display:block;color:var(--mute);font-size:13px}
+.offs{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr)) auto;gap:6px;align-items:center}
+.offs b{font-size:22px;min-width:3.2em;text-align:center}
+.offs button{min-height:44px;padding:4px}
+.offs .pv{background:var(--c);color:#fff;border:0}
 </style>
 </head>
 <body>
@@ -181,9 +201,20 @@ h2{font:700 22px "Barlow Condensed",sans-serif;margin:8px 0 0}
     <div class="ctl" style="grid-template-columns:1fr 1fr"><button id="test">Test: pustit 1. skladbu</button><button id="logout">Odpojit Spotify</button></div>
   </details>
 
-  <p class="lab" id="ver">Verze 2026-12-07 11:05</p>
+  <p class="lab" id="ver">Verze 2026-12-14 Builder</p>
   <h2>Plán hodiny</h2>
   <ol class="plan" id="plan"></ol>
+  <button class="bldbtn" id="bld">🛠 Builder – vyměnit skladby a start skladeb</button>
+</div>
+
+<div class="bld" id="bldbox" hidden>
+  <div class="bldhead">
+    <div class="row"><h2 id="bldtitle">Builder</h2><button id="bldsave" class="spot">Uložit</button><button id="bldclose">Zavřít</button></div>
+    <div class="bldmsg" id="bldmsg"></div>
+  </div>
+  <div id="bldlist"></div>
+  <div class="ctl" style="grid-template-columns:1fr 1fr;margin-top:12px"><button id="bldreset">Obnovit původní skladby</button><button id="bldcopy">Kopírovat úpravy (poslat Claudovi)</button></div>
+  <p style="color:var(--mute);font-size:14px">Úpravy se ukládají jen v tomto telefonu (v aplikaci na ploše zvlášť od Safari). Po uložení se playlist lekce přepíše, aby odpovídal výběru.</p>
 </div>
 
 <div id="crash" style="display:none;background:#5a1010;color:#fff;padding:12px;border-radius:12px;margin:12px;font:14px/1.4 system-ui;white-space:pre-wrap"></div>
@@ -192,7 +223,7 @@ window.__errs=[];
 window.addEventListener('error',function(e){var m=(e.message||'Chyba')+' @ '+(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+':'+(e.colno||'?');window.__errs.push(m);var c=document.getElementById('crash');if(c){c.style.display='block';c.textContent='Chyba aplikace (pošli screenshot):\n'+window.__errs.join('\n')+'\n'+navigator.userAgent;var bt=document.createElement('button');bt.textContent='Vynulovat nastavení aplikace a načíst znovu';bt.style.cssText='display:block;margin-top:10px;width:100%;min-height:48px;border-radius:10px;border:0;font:600 16px system-ui';bt.onclick=function(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('spin.')===0&&k!=='spin.tok')localStorage.removeItem(k)})}catch(x){}location.reload()};c.appendChild(bt);document.body.insertBefore(c,document.body.firstChild)}});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;window.dispatchEvent(new ErrorEvent('error',{message:'Promise: '+(r&&r.message||r)}))});
 </script>
-<script src="lessons.js?v=20261207a" onerror="window.dispatchEvent(new ErrorEvent('error',{message:'lessons.js se nenačetl'}))"></script>
+<script src="lessons.js?v=20261214b" onerror="window.dispatchEvent(new ErrorEvent('error',{message:'lessons.js se nenačetl'}))"></script>
 <script>if(!window.LESSONS)window.dispatchEvent(new ErrorEvent('error',{message:'LESSONS chybí po načtení lessons.js'}))</script>
 <script>
 {
@@ -213,7 +244,10 @@ const ts=s=>{const[m,q]=s.split(':');return(+m)*60+(+q)};
 /* ---------- lekce ---------- */
 const LESSONS=window.LESSONS.map(L=>{
   const segs=L.segs.map(r=>({a:ts(r[0]),b:ts(r[1]),n:r[2],c:r[3],r:r[4],p:r[5],k:r[6],...(r[7]||{})}));
-  return{...L,segs,musicDefault:L.music,alignDefault:L.align||'start',total:segs[segs.length-1].b};
+  const base=Array.isArray(L.songs)?L.songs.map(x=>x.slice()):null;
+  const ed=store.get('edit.'+L.id);
+  const songs=base&&Array.isArray(ed)&&ed.length===base.length&&ed.every(x=>Array.isArray(x)&&x.length>=2)?ed:L.songs;
+  return{...L,songs,songsBase:base,segs,musicDefault:L.music,alignDefault:L.align||'start',total:segs[segs.length-1].b};
 });
 /* režim hudby: 'segments' = každý úsek nová skladba, 'continuous' = playlist za sebou */
 function applyMode(L){
@@ -569,6 +603,69 @@ async function createPlaylist(){
   $('mkmsg').textContent=`${existing?'Playlist přepsán':'Playlist vytvořen'}: ${L.playlistName} · ${uris.length} skladeb`+(miss?` · ${miss} se nepodařilo najít (doplň ručně ve Spotify na správné místo)`:'')+'. Zkontroluj seznam níže a Plán hodiny.';
   await loadPlaylists();
 }
+/* ---------- Builder: výměna skladeb a start skladby v úseku ---------- */
+let draft=null;const found={};
+const skey=s=>norm(s[0])+'|'+norm(s[1]);
+const optsOf=i=>{const base=L.songsBase&&L.songsBase[i],alt=(L.alts&&L.alts[i])||[],cur=L.songs[i];
+  const all=[base,...alt,cur].filter(Boolean),seen=new Set(),out=[];
+  for(const o of all){const k=skey(o);if(!seen.has(k)){seen.add(k);out.push(o)}}return out};
+const bpmTxt=o=>o[2]?`${o[2]} BPM → ${Math.round(o[2]/(o[3]||1))} RPM${(o[3]||1)===2?' (½)':''}`:'tempo neověřeno';
+function bldRender(){
+  $('bldtitle').textContent='Builder · '+L.name.split('·')[0].trim();
+  $('bldlist').innerHTML=L.segs.map((s,i)=>{const o=optsOf(i),cur=draft[i],off=cur[4]||0;
+    return `<div class="bseg" style="--k:${col(s.k)}" data-i="${i}">
+      <div class="hd"><span>${i+1}. ${esc(s.n)}</span><small class="num">${fmt2(s.a)} · ${fmt(s.b-s.a)} · cíl ${esc(s.r)} RPM</small></div>
+      ${o.map((x,j)=>`<button class="opt${skey(x)===skey(cur)?' on':''}" data-j="${j}"><span class="r"></span><span>${esc(x[0])} – ${esc(x[1])}<small>${bpmTxt(x)}${j===0?' · původní':''}</small></span></button>`).join('')}
+      <div class="offs"><span class="lab">Start od</span><button data-d="-5">−5</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="5">+5</button><b class="num">${fmt(off)}</b></div>
+      <div class="ctl" style="grid-template-columns:1fr 1fr"><button class="pv" data-pv="1">▶ Poslech od ${fmt(off)}</button><button data-stop="1">⏹ Stop</button></div>
+    </div>`}).join('');
+}
+function bldOpen(){
+  if(!Array.isArray(L.songs)||!L.songs.length){alert('Tahle lekce nemá seznam skladeb – Builder pro ni nejde použít.');return}
+  draft=L.songs.map(x=>x.slice());
+  $('bldmsg').textContent=st.run?'Lekce běží – poslech je vypnutý, aby nepřerušil hudbu.':'Vyber skladbu, posuň start a klepni Uložit.';
+  bldRender();$('bldbox').hidden=false;document.body.style.overflow='hidden';
+}
+let previewed=false;
+function bldClose(){$('bldbox').hidden=true;document.body.style.overflow='';if(previewed&&!st.run){previewed=false;safe(()=>api('PUT','/me/player/pause'+devQ()).catch(()=>{}))}}
+async function preview(i){
+  if(st.run){$('bldmsg').textContent='Lekce běží – poslech je vypnutý.';return}
+  if(!store.get('tok')){$('bldmsg').textContent='Pro poslech nejdřív připoj Spotify (tlačítko Připojit nahoře).';return}
+  const s=draft[i],k=skey(s);
+  $('bldmsg').textContent='Hledám „'+s[0]+'“…';
+  if(!(k in found))found[k]=await findSong(s);
+  const f=found[k];if(!f){$('bldmsg').textContent='Skladbu „'+s[0]+'“ jsem ve Spotify nenašel.';return}
+  if(!curDev())await loadDevices();
+  if(!$('dev').value)throw new Error('Telefon není aktivní – ve Spotify pusť skladbu, nech ji hrát a vrať se');
+  await api('PUT','/me/player/play'+devQ(),{uris:[f.uri],position_ms:Math.round((s[4]||0)*1000)});
+  previewed=true;
+  $('bldmsg').textContent=`▶ ${f.name} – ${f.artist} (${fmt(f.dur)}) od ${fmt(s[4]||0)}`;
+}
+$('bld').onclick=bldOpen;
+$('bldclose').onclick=bldClose;
+$('bldlist').onclick=ev=>{
+  const box=ev.target.closest('.bseg');if(!box)return;const i=+box.dataset.i;
+  const ob=ev.target.closest('.opt'),db=ev.target.closest('[data-d]'),pv=ev.target.closest('[data-pv]'),sp=ev.target.closest('[data-stop]');
+  if(ob){const o=optsOf(i)[+ob.dataset.j];draft[i]=o.slice(0,4).concat(skey(o)===skey(draft[i])&&draft[i][4]?[draft[i][4]]:(o[4]?[o[4]]:[]));bldRender();if(!st.run&&store.get('tok'))safe(()=>preview(i).catch(e=>{$('bldmsg').textContent=e.message}))}
+  else if(db){const v=Math.max(0,Math.min(600,(draft[i][4]||0)+(+db.dataset.d)));draft[i]=draft[i].slice(0,4);while(draft[i].length<4)draft[i].push(draft[i].length===3?1:0);if(v>0)draft[i][4]=v;bldRender()}
+  else if(pv)safe(()=>preview(i).catch(e=>{$('bldmsg').textContent=e.message}));
+  else if(sp)safe(()=>api('PUT','/me/player/pause'+devQ()).catch(()=>{}));
+};
+$('bldreset').onclick=()=>{draft=L.songsBase.map(x=>x.slice());bldRender();$('bldmsg').textContent='Vráceno na původní výběr – ulož, aby se to projevilo.'};
+$('bldcopy').onclick=async()=>{const txt='Úpravy lekce '+L.name+':\n'+draft.map((x,i)=>`${i+1}. ${L.segs[i].n}: ${x[0]} – ${x[1]}${x[4]?' od '+fmt(x[4]):''}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('bldmsg').textContent='Zkopírováno – vlož to do chatu s Claudem.'}catch(e){$('bldmsg').textContent='Kopírování nešlo – udělej screenshot.'}};
+$('bldsave').onclick=()=>{
+  const changed=draft.some((x,i)=>skey(x)!==skey(L.songs[i]));
+  L.songs=draft.map(x=>x.slice());
+  const same=L.songsBase&&L.songs.every((x,i)=>skey(x)===skey(L.songsBase[i])&&(x[4]||0)===(L.songsBase[i][4]||0));
+  if(same)store.del('edit.'+L.id);else store.set('edit.'+L.id,L.songs);
+  buildPlan();syncMk();
+  if(!changed){$('bldmsg').textContent='Uloženo (změnily se jen starty skladeb).';return}
+  if(!store.get('tok')){$('bldmsg').textContent='Uloženo. Připoj Spotify a v Nastavení klepni „Vytvořit playlist“, aby playlist odpovídal.';return}
+  if(st.run){$('bldmsg').textContent='Uloženo. Playlist přepíšu, až lekci zastavíš (Nastavení → Vytvořit playlist).';return}
+  $('bldmsg').textContent='Uloženo – přepisuji playlist…';
+  safe(async()=>{try{await createPlaylist();$('bldmsg').textContent='Uloženo a playlist '+L.playlistName+' přepsán ✓'}catch(e){$('bldmsg').textContent='Uloženo, ale playlist se nepřepsal: '+e.message+' (zkus Nastavení → Vytvořit playlist)';throw e}});
+};
 function syncMk(){const has=Array.isArray(L.songs)&&L.songs.length;$('mkbox').hidden=!has;if(has){$('mk').textContent=`Vytvořit playlist ${L.playlistName} (${L.songs.length} skladeb)`}$('mkmsg').textContent='';$('mklist').innerHTML=''}
 $('mk').onclick=()=>{$('mk').disabled=true;safe(async()=>{try{await createPlaylist()}catch(e){$('mkmsg').textContent='Chyba: '+e.message;throw e}finally{$('mk').disabled=false}})};
 function syncModeUI(){syncMk();const sel=$('mmode'),has=[...sel.options].some(o=>o.value==='custom');

@@ -43,11 +43,43 @@ window.LESSONS = [
     ['I Wish It Could Be Christmas Everyday','Wizzard',140,2],
     ['Joy to the World','Mariah Carey',120,2],              // koleda, gospel s bicími
     ['Wizards in Winter','Trans-Siberian Orchestra',148,2],
-    ['Merry Christmas Everyone',"Shakin' Stevens",102,1],
+    ['Mele Kalikimaka','The Puppini Sisters',103,1],
     ["Santa Claus Is Comin' to Town",'Bruce Springsteen',134,2],
     // závěr
-    ['2000 Miles','The Pretenders',99,1],
+    ['Merry Christmas Everyone',"Shakin' Stevens",102,1],   // rolničky hned od začátku
     ['Tichá noc','Karel Gott',0,1]
+  ],
+  // Builder: ke každému úseku dvě náhradní skladby (stejný tvar jako songs; tempo 0 = neověřeno, ukáže se cílové RPM)
+  // tempa alternativ jsou z databází BPM (karaoke-version, Univ. of Waterloo, Spotify data) – před hodinou si je poslechni
+  alts: [
+    [['Please Come Home for Christmas','Eagles',183,2],['Christmas Dream','Perry Como',184,2]],
+    [['Hark! The Herald Angels Sing','Boney M.',96,1],['Blue Christmas','Elvis Presley',96,1]],
+    [['Do You Hear What I Hear?','Whitney Houston',145,2],['Christmas Time','Backstreet Boys',144,2]],
+    [['Caroling, Caroling','Nat King Cole',185,2],['Christmas in Hollis','Run-DMC',95,1]],
+    [['A Christmas to Remember','Amy Grant',162,2],['Christmas Day','Dido',162,2]],
+    [['Wonderful Dream (Holidays Are Coming)','Melanie Thornton',150,2],['O Christmas Tree','Tony Bennett',74,1]],
+    [['Merry Christmas','Ed Sheeran',114,2],['Carol of the Bells','Natalie Cole',124,2]],
+    [['The First Noel','Boney M.',90,1],['This Christmas','Christina Aguilera',183,2]],
+    [['Last Christmas','The Puppini Sisters',108,1],['Last Christmas','Ariana Grande',206,2]],
+    [['Sliby se maj plnit o Vánocích','Janek Ledecký',0,1],['Na Vánoce k našim','Helena Vondráčková',0,1]],
+    [['Christmas Tree Farm','Taylor Swift',134,2],['All I Want for Christmas Is You','Michael Bublé',142,2]],
+    [['Silver Bells','Bing Crosby',70,1],['A Holly Jolly Christmas','Burl Ives',140,2]],
+    [['Oh Santa!','Mariah Carey',157,2],['Christmas Without You','NSYNC',148,2]],
+    [['Fairytale of New York','The Pogues',119,2],['Back Door Santa','Bon Jovi',135,2]],
+    [['Jingle Bells','Michael Bublé',123,2],['Frosty the Snowman','The Jackson 5',120,2]],
+    [['Here Comes Santa Claus','The Puppini Sisters',152,2],['Run Rudolph Run','Bryan Adams',155,2]],
+    [["It's the Most Wonderful Time of the Year",'Andy Williams',201,2],['The Happiest Christmas Tree','Nat King Cole',206,2]],
+    [['O Vánocích','Lucie Bílá',0,1],['Vánoční čas','Nightwork',0,1]],
+    [['Christmas (Baby Please Come Home)','Darlene Love',126,2],['Christmas (Baby Please Come Home)','U2',139,2]],
+    [['Joy to the World','Boney M.',91,1],['Christmas Is All Around','Billy Mack',85,1]],
+    [['Holiday Celebrate','Toni Braxton',143,2],['Run, Rudolph, Run','Big Bad Voodoo Daddy',155,2]],
+    [['Cold December Night','Michael Bublé',84,1],['Feliz Navidad','Boney M.',121,2]],
+    [["Christmas Time (Don't Let the Bells End)",'The Darkness',124,2],['Christmas (Baby Please Come Home)','Mariah Carey',127,2]],
+    [['Christmas Eve / Sarajevo 12/24','Trans-Siberian Orchestra',0,1],["A Mad Russian's Christmas",'Trans-Siberian Orchestra',0,1]],
+    [['All I Want for Christmas Is You','The Puppini Sisters',103,1],['Mele Kalikimaka','Bing Crosby',202,2]],
+    [['Santa Baby','The Puppini Sisters',127,2],['Holly Jolly Christmas','Brett Eldredge',72,1]],
+    [['Last Christmas','Wham!',107,1],['Christmas Time Down South','The Charlie Daniels Band',99,1]],
+    [['Půlnoční','Václav Neckář',0,1],['Have Yourself a Merry Little Christmas','Michael Bublé',0,1]]
   ],
   // úchop: 1 = střed řídítek, 2 = široce na příčce, 3 = konce řídítek
   segs: [
@@ -78,10 +110,10 @@ window.LESSONS = [
     ['45:00','46:30','Mezivyjetí','Do sedla, nadechni se','70','3–4','e',{g:'1'}],
     ['46:30','48:45','Silová stojka 3/3','Poslední silová stojka – plný odpor, pomalu do bubnu','60','8','h',{g:'3'}],
     ['48:45','50:15','Mezivyjetí','Do sedla, připrav se na kadenci','74','3–4','e',{g:'1'}],
-    ['50:15','52:30','Kadence 3/3','Poslední kadence – rychlé nohy, střední odpor','102','8','s',{g:'1'}],
+    ['50:15','52:30','Kadence 3/3','Poslední kadence – rychlé nohy, střední odpor','103','8','s',{g:'1'}],
     ['52:30','54:00','Mezivyjetí','Zvolni, dech dolů','67','2–3','e',{g:'1'}],
     // závěr
-    ['54:00','55:30','Vytočení laktátu','Lehký až střední odpor, vysoká plynulá kadence – vyplach nohou','95–100','4–5','m',{g:'1'}],
+    ['54:00','55:30','Vytočení laktátu','Lehký až střední odpor, vysoká plynulá kadence – vyplach nohou','100–105','4–5','m',{g:'1'}],
     ['55:30','60:00','Dojezd a protažení','Zpomaluj, na konci bezpečně zastav a protáhni se','60','1','c',{g:'1'}]
   ]
 },
