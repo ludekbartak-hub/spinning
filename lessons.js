@@ -8,6 +8,84 @@
 // Každý týden stačí vytvořit nový playlist se skladbami v pořadí úseků a vybrat ho v aplikaci.
 window.LESSONS = [
 {
+  id: 'l20261220', name: 'Vánoční jízda · 20. 12. 2026 (28 úseků)', playlistName: 'Cycling20261220',
+  music: 'segments', align: 'start',
+  // Vánoční hodina: stejná stavba jako 13. 12. (1. série nejdelší +15 s, 3. nejkratší −15 s).
+  // Vánoční písně + koledy (Little Drummer Boy, Joy to the World, české koledy a Tichá noc).
+  // skladby v pořadí úseků: [název, interpret, tempo BPM, dělitel, (start od vteřiny)]
+  // tempo 0 = české písně bez ověřeného BPM → aplikace ukáže jen cílové RPM úseku
+  // tempa ověřena 14. 12. 2026 (karaoke-version, hooktheory, BHF, databáze BPM Univ. of Waterloo, multitracks)
+  songs: [
+    ['Driving Home for Christmas','Chris Rea',90,1],
+    ['Santa Tell Me','Ariana Grande',96,1],
+    // série 1 (nejdelší)
+    ["Thank God It's Christmas",'Queen',72,1],
+    ['Wonderful Christmastime','Paul McCartney',95,1],
+    ['Underneath the Tree','Kelly Clarkson',160,2],
+    ['Feliz Navidad','José Feliciano',148,2],
+    ["Do They Know It's Christmas?",'Band Aid',115,2],     // bicí Phil Collins
+    ["It's Beginning to Look a Lot Like Christmas",'Michael Bublé',93,1],
+    ['Last Christmas','Wham!',107,1],
+    ['Vánoce, Vánoce přicházejí','Josef Zíma',0,1],
+    // série 2
+    ['Step Into Christmas','Elton John',141,2],
+    ['All I Want for Christmas Is You','Mariah Carey',150,2],
+    ['Mistletoe','Justin Bieber',162,2],
+    ["Rockin' Around the Christmas Tree",'Brenda Lee',142,2],
+    ['Jingle Bell Rock','Bobby Helms',120,2],
+    ['Holly Jolly Christmas','Michael Bublé',151,2],
+    ['Little Drummer Boy','for KING & COUNTRY',104,1],      // koleda s bubny
+    ['Jsou svátky','Karel Gott',0,1],
+    // série 3 (nejkratší)
+    ['Merry Xmas Everybody','Slade',129,2],
+    ['Sleigh Ride','The Ronettes',92,1],
+    ['Run Rudolph Run','Chuck Berry',152,2],
+    ['I Wish It Could Be Christmas Everyday','Wizzard',140,2],
+    ['Joy to the World','Mariah Carey',120,2],              // koleda, gospel s bicími
+    ['Wizards in Winter','Trans-Siberian Orchestra',148,2],
+    ['Merry Christmas Everyone',"Shakin' Stevens",102,1],
+    ["Santa Claus Is Comin' to Town",'Bruce Springsteen',134,2],
+    // závěr
+    ['2000 Miles','The Pretenders',99,1],
+    ['Tichá noc','Karel Gott',0,1]
+  ],
+  // úchop: 1 = střed řídítek, 2 = široce na příčce, 3 = konce řídítek
+  segs: [
+    ['00:00','03:00','Zahřátí','Lehký odpor, rozhýbej nohy a ramena; zkontroluj výšku sedla','90','2–3','e',{g:'1'}],
+    ['03:00','06:00','Rozjetí','Přidej odpor, najdi rytmus hudby','96','3–4','e',{g:'1'}],
+    // série 1: +15 s
+    ['06:00','09:45','Kopec vsedě 1/3 (nejdelší)','Těžký převod, silný šlap do rytmu','72','7','h',{g:'2'}],
+    ['09:45','11:15','Mezivyjetí','Zlehči, rychlejší nohy, dýchej','95','3–4','e',{g:'1'}],
+    ['11:15','13:00','Dynamická stojka 1/3','Ze sedla, střední odpor, boky nad špičkou sedla, nohy „běží“','80','7–8','m',{g:'2'}],
+    ['13:00','14:30','Mezivyjetí','Do sedla, povol odpor','74','3–4','e',{g:'1'}],
+    ['14:30','17:15','Silová stojka 1/3','Velmi těžký odpor, pomalu – každý šlap do bubnu','58','8','h',{g:'3'}],
+    ['17:15','18:45','Mezivyjetí','Do sedla, uvolni ramena','93','3–4','e',{g:'1'}],
+    ['18:45','21:30','Kadence 1/3','Rychlé nohy, ale drž odpor, klidný trup','107','8','s',{g:'1'}],
+    ['21:30','23:00','Mezivyjetí a pití','Pomalu, napij se, dech dolů','70–80','2–3','e',{g:'1'}],
+    // série 2: základ
+    ['23:00','26:30','Kopec vsedě 2/3','Drž rytmus, silný šlap','71','7','h',{g:'2'}],
+    ['26:30','28:00','Mezivyjetí','Zlehči a roztoč nohy','75','3–4','e',{g:'1'}],
+    ['28:00','29:30','Dynamická stojka 2/3','Ze sedla, rytmicky, trup stabilní','81','7','m',{g:'2'}],
+    ['29:30','31:00','Mezivyjetí','Do sedla, povol odpor','71','3–4','e',{g:'1'}],
+    ['31:00','33:30','Silová stojka 2/3','Nejpomalejší stojka – maximální odpor, šlap do těžkého beatu','60','8','h',{g:'3'}],
+    ['33:30','35:00','Mezivyjetí','Do sedla, uvolni','76','3–4','e',{g:'1'}],
+    ['35:00','37:30','Kadence 2/3','Rychle a plynule, drž odpor – jeď s bubeníkem','104','8','s',{g:'1'}],
+    ['37:30','39:00','Mezivyjetí a pití','Pomalé šlapání, napij se','70–80','2–3','e',{g:'1'}],
+    // série 3: −15 s
+    ['39:00','42:15','Kopec vsedě 3/3 (nejkratší)','Poslední kopec – vydrž do konce','65','7','h',{g:'2'}],
+    ['42:15','43:45','Mezivyjetí','Zlehči, nohy volně','92','3–4','e',{g:'1'}],
+    ['43:45','45:00','Dynamická stojka 3/3','Ze sedla, nohy rychle do rytmu','76','7–8','m',{g:'2'}],
+    ['45:00','46:30','Mezivyjetí','Do sedla, nadechni se','70','3–4','e',{g:'1'}],
+    ['46:30','48:45','Silová stojka 3/3','Poslední silová stojka – plný odpor, pomalu do bubnu','60','8','h',{g:'3'}],
+    ['48:45','50:15','Mezivyjetí','Do sedla, připrav se na kadenci','74','3–4','e',{g:'1'}],
+    ['50:15','52:30','Kadence 3/3','Poslední kadence – rychlé nohy, střední odpor','102','8','s',{g:'1'}],
+    ['52:30','54:00','Mezivyjetí','Zvolni, dech dolů','67','2–3','e',{g:'1'}],
+    // závěr
+    ['54:00','55:30','Vytočení laktátu','Lehký až střední odpor, vysoká plynulá kadence – vyplach nohou','95–100','4–5','m',{g:'1'}],
+    ['55:30','60:00','Dojezd a protažení','Zpomaluj, na konci bezpečně zastav a protáhni se','60','1','c',{g:'1'}]
+  ]
+},
+{
   id: 'l20261213', name: 'Od nejtěžšího · 13. 12. 2026 (28 úseků)', playlistName: 'Cycling20261213',
   music: 'segments', align: 'start',
   // Série se zkracují: 1. série má pracovní úseky o 15 s delší, 2. základní, 3. o 15 s kratší.
