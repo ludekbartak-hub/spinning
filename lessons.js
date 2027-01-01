@@ -8,6 +8,115 @@
 // Každý týden stačí vytvořit nový playlist se skladbami v pořadí úseků a vybrat ho v aplikaci.
 window.LESSONS = [
 {
+  id: 'l20270103', name: 'Cesta časem · 3. 1. 2027 (28 úseků)', playlistName: 'Cycling20270103',
+  music: 'segments', align: 'start',
+  // Hudebně tématická hodina: rozjezd 70. léta (disco), 1. kolo 80. léta, 2. kolo 90. léta, 3. kolo 2000–dnes, dojezd nadčasovka.
+  // Původní scénář tří kol (jako 6. 12.), kadence klidně rychlá, na konci 90 s vytočení laktátu.
+  // Každá skladba startuje o pár vteřin dál (5. položka = start od vteřiny), aby se začínalo rovnou v rytmu.
+  // tempa ověřena 1. 1. 2027 (karaoke-version, songbpm/Spotify, tunebat, klang.io, databáze BPM Univ. of Waterloo)
+  songs: [
+    // rozjezd – 70. léta
+    ['Dancing Queen','ABBA',101,1,5],
+    ["Stayin' Alive",'Bee Gees',104,1,3],
+    // 1. kolo – 80. léta
+    ["Livin' on a Prayer",'Bon Jovi',122,2,12],
+    ['Wake Me Up Before You Go-Go','Wham!',82,1,3],
+    ['Footloose','Kenny Loggins',174,2,2],
+    ['Take On Me','a-ha',169,2,2],
+    ['Another One Bites the Dust','Queen',110,2,3],
+    ['Every Breath You Take','The Police',117,2,2],
+    ['The Final Countdown','Europe',118,1,14],
+    ["Don't Stop Believin'",'Journey',119,2,5],
+    // 2. kolo – 90. léta
+    ['Smells Like Teen Spirit','Nirvana',117,2,6],
+    ['Wonderwall','Oasis',87,1,3],
+    ['Basket Case','Green Day',175,2,15],
+    ["Livin' la Vida Loca",'Ricky Martin',178,2,3],
+    ['Jump Around','House of Pain',107,2,5],
+    ['Zombie','The Cranberries',84,1,2],
+    ['What Is Love','Haddaway',124,1,2],
+    ['Bitter Sweet Symphony','The Verve',86,1,3],
+    // 3. kolo – 2000 až dnes
+    ['Radioactive','Imagine Dragons',136,2,8],
+    ['Hey, Soul Sister','Train',97,1,2],
+    ['Blinding Lights','The Weeknd',171,2,3],
+    ['Umbrella','Rihanna',87,1,2],
+    ['Stronger','Kanye West',104,2,2],
+    ['Wake Me Up','Avicii',124,2,3],
+    ["Don't Start Now",'Dua Lipa',124,1,2],
+    ['Counting Stars','OneRepublic',122,2,3],
+    // závěr
+    ['Shut Up and Dance','WALK THE MOON',128,1,4],
+    ['Nothing Else Matters','Metallica',0,1]
+  ],
+  // Builder: dvě náhradní skladby ke každému úseku ze stejné dekády (tempo 0 = neověřeno, ukáže se cílové RPM)
+  alts: [
+    [['Mamma Mia','ABBA',0,1],['September','Earth, Wind & Fire',0,1]],
+    [['I Will Survive','Gloria Gaynor',0,1],['Le Freak','Chic',0,1]],
+    [["Sweet Child O' Mine","Guns N' Roses",0,1],['Jump','Van Halen',0,1]],
+    [['Girls Just Want to Have Fun','Cyndi Lauper',0,1],["Don't You (Forget About Me)",'Simple Minds',0,1]],
+    [['Beat It','Michael Jackson',139,2],['You Give Love a Bad Name','Bon Jovi',0,1]],
+    [['Billie Jean','Michael Jackson',117,2],['Sweet Dreams (Are Made of This)','Eurythmics',126,2]],
+    [['We Will Rock You','Queen',0,1],['Pour Some Sugar on Me','Def Leppard',0,1]],
+    [['Africa','Toto',0,1],['Tainted Love','Soft Cell',0,1]],
+    [['Walking on Sunshine','Katrina and the Waves',0,1],['Maniac','Michael Sembello',0,1]],
+    [['Careless Whisper','George Michael',0,1],['Time After Time','Cyndi Lauper',0,1]],
+    [['Killing in the Name','Rage Against the Machine',0,1],['Song 2','Blur',0,1]],
+    [["Don't Speak",'No Doubt',0,1],['Torn','Natalie Imbruglia',0,1]],
+    [['Breathe','The Prodigy',0,1],['Everlong','Foo Fighters',0,1]],
+    [['Macarena','Los del Río',0,1],['Barbie Girl','Aqua',0,1]],
+    [['Insane in the Brain','Cypress Hill',0,1],['Come As You Are','Nirvana',0,1]],
+    [['Wannabe','Spice Girls',110,2],['Losing My Religion','R.E.M.',0,1]],
+    [['Rhythm Is a Dancer','SNAP!',0,1],['Blue (Da Ba Dee)','Eiffel 65',0,1]],
+    [['Under the Bridge','Red Hot Chili Peppers',0,1],['Creep','Radiohead',0,1]],
+    [['Uprising','Muse',0,1],['Somebody Told Me','The Killers',0,1]],
+    [['Viva la Vida','Coldplay',0,1],['Valerie','Amy Winehouse',0,1]],
+    [['Single Ladies (Put a Ring on It)','Beyoncé',0,1],['Pumped Up Kicks','Foster the People',0,1]],
+    [['Rehab','Amy Winehouse',0,1],['Rude Boy','Rihanna',0,1]],
+    [['Black Skinhead','Kanye West',0,1],['Lonely Boy','The Black Keys',0,1]],
+    [['Hey Brother','Avicii',0,1],['Demons','Imagine Dragons',90,1]],
+    [['Levels','Avicii',0,1],['Titanium','David Guetta',0,1]],
+    [['Stay With Me','Sam Smith',0,1],['Someone Like You','Adele',0,1]],
+    [['Physical','Dua Lipa',0,1],['Party Rock Anthem','LMFAO',0,1]],
+    [['Imagine','John Lennon',0,1],['Hallelujah','Jeff Buckley',0,1]]
+  ],
+  // úchop: 1 = střed řídítek, 2 = široce na příčce, 3 = konce řídítek
+  segs: [
+    ['00:00','02:30','Zahřátí · 70. léta','Lehký odpor, rozhýbej nohy – disco start','100','2–3','e',{g:'1'}],
+    ['02:30','05:00','Rozjetí · 70. léta','Přidej odpor, najdi rytmus hudby','104','3–4','e',{g:'1'}],
+    // 1. kolo – 80. léta
+    ['05:00','08:30','Kopec vsedě 1/3 · 80. léta','Těžký převod, šlapej silně na každou druhou dobu','61','6–7','h',{g:'2'}],
+    ['08:30','10:00','Mezivyjetí','Zlehči, rychlejší nohy, dýchej','82','3–4','e',{g:'1'}],
+    ['10:00','11:30','Dynamická stojka 1/3','Ze sedla, střední odpor, boky nad špičkou sedla, nohy „běží“','87','7','m',{g:'2'}],
+    ['11:30','13:00','Mezivyjetí','Do sedla, povol odpor','84','3–4','e',{g:'1'}],
+    ['13:00','15:30','Silová stojka 1/3','Velmi těžký odpor, extrémně pomalu – každý šlap do basy a bubnu','55','8','h',{g:'3'}],
+    ['15:30','17:00','Mezivyjetí','Do sedla, uvolni ramena','59','3','e',{g:'1'}],
+    ['17:00','19:30','Kadence 1/3','Lehčí odpor, co nejrychlejší nohy, klidný trup','118','7–8','s',{g:'1'}],
+    ['19:30','21:00','Mezivyjetí a pití','Pomalu, napij se, dech dolů','60','2–3','e',{g:'1'}],
+    // 2. kolo – 90. léta
+    ['21:00','24:30','Kopec vsedě 2/3 · 90. léta','O kousek těžší než minule, drž rytmus','59','7','h',{g:'2'}],
+    ['24:30','26:00','Mezivyjetí','Zlehči a roztoč nohy','87','3–4','e',{g:'1'}],
+    ['26:00','27:30','Dynamická stojka 2/3','Ze sedla, rytmicky, trup stabilní','87','7','m',{g:'2'}],
+    ['27:30','29:00','Mezivyjetí','Do sedla, povol odpor','89','3–4','e',{g:'1'}],
+    ['29:00','31:30','Silová stojka 2/3','Nejpomalejší stojka – maximální odpor, šlap do těžkého beatu','54','8','h',{g:'3'}],
+    ['31:30','33:00','Mezivyjetí','Do sedla, uvolni','84','3–4','e',{g:'1'}],
+    ['33:00','35:30','Kadence 2/3','Rychle a plynule, střední odpor – eurodance tempo','124','8','s',{g:'1'}],
+    ['35:30','37:00','Mezivyjetí a pití','Pomalé šlapání, napij se','86','2–3','e',{g:'1'}],
+    // 3. kolo – 2000 až dnes
+    ['37:00','40:30','Kopec vsedě 3/3 · 2000–dnes','Nejtěžší kopec – pomalu a silně','68','8','h',{g:'2'}],
+    ['40:30','42:00','Mezivyjetí','Zlehči, nohy volně','97','3–4','e',{g:'1'}],
+    ['42:00','43:30','Dynamická stojka 3/3','Ze sedla, nohy rychle do rytmu bubnů','86','8','m',{g:'2'}],
+    ['43:30','45:00','Mezivyjetí','Do sedla, nadechni se','87','3–4','e',{g:'1'}],
+    ['45:00','47:30','Silová stojka 3/3','Poslední silová stojka – plný odpor, pomalu do bubnu','52','9','h',{g:'3'}],
+    ['47:30','49:00','Mezivyjetí','Do sedla, připrav se na finále','62','3','e',{g:'1'}],
+    ['49:00','51:30','Kadence 3/3 – finále','Všechno, co zbývá – rychlé nohy, střední odpor','124','9','s',{g:'1'}],
+    ['51:30','53:00','Mezivyjetí','Zvolni, dech dolů','61','3','e',{g:'1'}],
+    // závěr
+    ['53:00','54:30','Vytočení laktátu','Lehký odpor, maximálně rychlé plynulé točení – vyplach nohou','128','4–5','m',{g:'1'}],
+    ['54:30','60:00','Dojezd a protažení','Zpomaluj, na konci bezpečně zastav a protáhni se','60','1','c',{g:'1'}]
+  ]
+},
+{
   id: 'l20261227', name: 'Spal cukroví · 27. 12. 2026 (25 úseků)', playlistName: 'Cycling20261227',
   music: 'segments', align: 'start',
   // Povánoční restart: postupné stupňování (série +15 s), vrchol na konci – finálový kopec a jediná silová stojka.
